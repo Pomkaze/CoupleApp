@@ -4,7 +4,7 @@
 //   - "anon public" (API key)  -> SUPABASE_ANON_KEY
 // La clé "anon" est faite pour être dans l'application : elle ne donne
 // accès qu'aux données autorisées par les règles de sécurité (schema.sql).
-export const SUPABASE_URL = 'https://VOTRE-PROJET.supabase.co';
+export const SUPABASE_URL = 'https://ofxxndhbouldsndzgbdm.supabase.co';
 export const SUPABASE_ANON_KEY = 'VOTRE-CLE-ANON';
 
 export const isConfigured =
