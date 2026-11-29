@@ -9,7 +9,7 @@ import Calendar from './src/screens/Calendar';
 import Expenses from './src/screens/Expenses';
 import Gifts from './src/screens/Gifts';
 import GroupScreen from './src/screens/Group';
-import Home from './src/screens/Home';
+import Home, { Tiles } from './src/screens/Home';
 import ListScreen from './src/screens/ListScreen';
 import Onboarding from './src/screens/Onboarding';
 import Contacts from './src/screens/Contacts';
@@ -18,8 +18,13 @@ import Shopping from './src/screens/Shopping';
 import Sizes from './src/screens/Sizes';
 import Todo from './src/screens/Todo';
 import { supabase } from './src/supabase';
+import { TKey } from './src/i18n';
 import { SettingsProvider, useApp } from './src/settings';
 import { Ctx, Group, Member, ScreenName } from './src/types';
+import { Tab, TabBar } from './src/tabs';
+import { Header } from './src/ui';
+import { useItems } from './src/useItems';
+import { buildReminders, scheduleReminders } from './src/notifications';
 
 /** Sur la version web, un lien d'invitation ressemble à  https://…/#join=CODE.CLE */
 function readInviteFromUrl(): string | undefined {
@@ -60,7 +65,8 @@ function Main() {
   const [groups, setGroups] = useState<Loaded[] | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
-  const [screen, setScreen] = useState<ScreenName>('home');
+  const [tab, setTab] = useState<Tab>('home');
+  const [screen, setScreen] = useState<ScreenName | null>(null); // écran ouvert dans un onglet
   const [onboarding, setOnboarding] = useState(false);
   const [invite] = useState(readInviteFromUrl);
 
@@ -119,22 +125,21 @@ function Main() {
     };
   }, [active, loadMembers]);
 
-  // Bouton "retour" d'Android : revient à l'accueil.
+  // Bouton "retour" d'Android : ferme l'écran ouvert, sinon revient à l'onglet Accueil.
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (screen !== 'home') {
-        setScreen('home');
-        return true;
-      }
+      if (screen) { setScreen(null); return true; }
+      if (tab !== 'home') { setTab('home'); return true; }
       return false;
     });
     return () => sub.remove();
-  }, [screen]);
+  }, [screen, tab]);
 
   const switchTo = async (id: string) => {
     await setActiveGroupId(id);
     setActiveId(id);
-    setScreen('home');
+    setScreen(null);
+    setTab('home');
   };
 
   if (error) {
@@ -159,7 +164,8 @@ function Main() {
         onDone={async (id) => {
           await setActiveGroupId(id);
           setOnboarding(false);
-          setScreen('home');
+          setScreen(null);
+          setTab('home');
           await loadGroups();
         }}
       />
@@ -167,30 +173,87 @@ function Main() {
   }
 
   const ctx: Ctx = { group: active.group, key: active.key, members, me };
-  const back = () => setScreen('home');
+  const back = () => setScreen(null);
 
-  switch (screen) {
-    case 'expenses': return <Expenses ctx={ctx} onBack={back} />;
-    case 'calendar': return <Calendar ctx={ctx} onBack={back} />;
-    case 'gifts': return <Gifts ctx={ctx} onBack={back} />;
-    case 'sizes': return <Sizes ctx={ctx} onBack={back} />;
-    case 'todo': return <Todo ctx={ctx} onBack={back} />;
-    case 'settings': return <Settings onBack={back} />;
-    case 'shopping': return <Shopping ctx={ctx} onBack={back} />;
-    case 'contacts': return <Contacts ctx={ctx} onBack={back} />;
-    case 'date_idea':
-      return <ListScreen ctx={ctx} kind="date_idea" title={t('dateIdeas')} placeholder={t('dateIdeaPh')} emptyText={t('dateIdeasEmpty')} onBack={back} />;
-    case 'group':
-      return (
-        <GroupScreen ctx={ctx} groups={groups.map((g) => g.group)} onBack={back}
-          onChanged={() => { loadGroups(); loadMembers(); }}
-          onSwitch={switchTo}
-          onAddGroup={() => setOnboarding(true)}
-          onLeft={async () => { await setActiveGroupId(null); setScreen('home'); await loadGroups(); }} />
-      );
-    default:
-      return <Home ctx={ctx} go={setScreen} />;
-  }
+  /** Ouvre un écran : depuis l'accueil, on bascule dans le bon onglet. */
+  const go = (target: ScreenName) => {
+    if (target === 'calendar' || target === 'expenses') { setTab(target); setScreen(null); return; }
+    setTab(LISTS.includes(target) ? 'lists' : 'more');
+    setScreen(target);
+  };
+
+  const renderScreen = (name: ScreenName) => {
+    switch (name) {
+      case 'gifts': return <Gifts ctx={ctx} onBack={back} />;
+      case 'sizes': return <Sizes ctx={ctx} onBack={back} />;
+      case 'todo': return <Todo ctx={ctx} onBack={back} />;
+      case 'settings': return <Settings onBack={back} />;
+      case 'shopping': return <Shopping ctx={ctx} onBack={back} />;
+      case 'contacts': return <Contacts ctx={ctx} onBack={back} />;
+      case 'date_idea':
+        return <ListScreen ctx={ctx} kind="date_idea" title={t('dateIdeas')} placeholder={t('dateIdeaPh')} emptyText={t('dateIdeasEmpty')} onBack={back} />;
+      case 'group':
+        return (
+          <GroupScreen ctx={ctx} groups={groups.map((g) => g.group)} onBack={back}
+            onChanged={() => { loadGroups(); loadMembers(); }}
+            onSwitch={switchTo}
+            onAddGroup={() => setOnboarding(true)}
+            onLeft={async () => { await setActiveGroupId(null); setScreen(null); setTab('home'); await loadGroups(); }} />
+        );
+      default: return null;
+    }
+  };
+
+  let body: React.ReactNode;
+  if (tab === 'calendar') body = <Calendar ctx={ctx} />;
+  else if (tab === 'expenses') body = <Expenses ctx={ctx} />;
+  else if (tab === 'home') body = <Home ctx={ctx} go={go} />;
+  else if (screen) body = renderScreen(screen);
+  else body = (
+    <View style={styles.screen}>
+      <Header title={t(tab === 'lists' ? 'tabLists' : 'tabMore')} />
+      <ScrollView contentContainerStyle={styles.content}>
+        <Tiles tiles={tab === 'lists' ? LIST_TILES : MORE_TILES} go={setScreen} />
+      </ScrollView>
+    </View>
+  );
+
+  return (
+    <View style={{ flex: 1 }}>
+      <NotificationSync ctx={ctx} />
+      <View style={{ flex: 1 }}>{body}</View>
+      <TabBar current={tab} onChange={(x) => { setTab(x); setScreen(null); }} />
+    </View>
+  );
+}
+
+const LISTS: ScreenName[] = ['todo', 'shopping', 'date_idea', 'gifts'];
+const LIST_TILES: { screen: ScreenName; emoji: string; label: TKey }[] = [
+  { screen: 'todo', emoji: '✅', label: 'todo' },
+  { screen: 'shopping', emoji: '🛒', label: 'shopping' },
+  { screen: 'date_idea', emoji: '🍷', label: 'dateIdeas' },
+  { screen: 'gifts', emoji: '🎁', label: 'gifts' },
+];
+const MORE_TILES: { screen: ScreenName; emoji: string; label: TKey }[] = [
+  { screen: 'contacts', emoji: '📇', label: 'contacts' },
+  { screen: 'sizes', emoji: '👕', label: 'sizes' },
+  { screen: 'group', emoji: '👥', label: 'group' },
+  { screen: 'settings', emoji: '⚙️', label: 'settings' },
+];
+
+/** Reprogramme les rappels du téléphone dès que les événements, tâches ou contacts changent. */
+function NotificationSync({ ctx }: { ctx: Ctx }) {
+  const { notifOn, lang } = useApp();
+  const events = useItems(ctx, 'event').items;
+  const todos = useItems(ctx, 'todo').items;
+  const contacts = useItems(ctx, 'contact').items;
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    if (!notifOn) return; // (les rappels sont annulés dans Réglages quand on désactive)
+    const id = setTimeout(() => scheduleReminders(buildReminders(ctx, events, todos, contacts, lang)), 1500);
+    return () => clearTimeout(id);
+  }, [notifOn, lang, events, todos, contacts, ctx.members]); // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
 }
 
 function NotConfigured() {

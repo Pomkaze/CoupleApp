@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Linking, Pressable, ScrollView, Switch, Text, View } from 'react-native';
-import { addDays, addMinutes, daysUntil, longDate, minutesBetween, parseDate, parseTime, shortDate, toInputDate, todayIso } from '../dates';
+import { addMinutes, daysUntil, longDate, minutesBetween, parseDate, parseTime, shortDate, toInputDate, todayIso } from '../dates';
 import { confirmDelete, notify } from '../dialog';
 import { DatePicker, TimePicker } from '../pickers';
 import { useApp } from '../settings';
@@ -149,7 +149,7 @@ function EventForm({ initial, onSave, onCancel }: {
   );
 }
 
-export default function Calendar({ ctx, onBack }: { ctx: Ctx; onBack: () => void }) {
+export default function Calendar({ ctx, onBack }: { ctx: Ctx; onBack?: () => void }) {
   const { c, s, t, lang } = useApp();
   const { items, add, update, remove } = useItems(ctx, 'event');
   const contacts = useItems(ctx, 'contact');
@@ -166,17 +166,16 @@ export default function Calendar({ ctx, onBack }: { ctx: Ctx; onBack: () => void
     title: `🎂 ${t('birthdayOf', { name: b.name })}${b.age ? ` (${t('turnsAge', { n: b.age })})` : ''}`,
     data: { date: b.date, time: '', birthday: true },
   }));
-  // Un événement sur plusieurs jours apparaît sous chacun de ses jours (à partir d'aujourd'hui).
+  // Un événement sur plusieurs jours forme un seul bloc, placé à son premier jour
+  // (ou à aujourd'hui s'il est déjà commencé, avec "en cours · jour 3/5").
   const lastDay = (e: Item) => e.data.endDate || e.data.date;
   const occurrences: Item[] = [];
   for (const e of sorted) {
     if (lastDay(e) < today) continue;
     const total = daysUntil(lastDay(e), e.data.date) + 1;
-    for (let k = 0; k < Math.min(total, 366); k++) {
-      const day = addDays(e.data.date, k);
-      if (day < today) continue;
-      occurrences.push({ ...e, data: { ...e.data, date: day, _start: e.data.date, _n: k + 1, _total: total } });
-    }
+    const ongoing = e.data.date < today;
+    const n = ongoing ? daysUntil(today, e.data.date) + 1 : 1;
+    occurrences.push({ ...e, data: { ...e.data, date: ongoing ? today : e.data.date, _start: e.data.date, _n: n, _total: total, _ongoing: ongoing } });
   }
   const upcoming = [...occurrences, ...birthdays]
     .sort((a, b) => `${a.data.date} ${a.data._n > 1 ? '' : a.data.time ?? ''}`.localeCompare(`${b.data.date} ${b.data._n > 1 ? '' : b.data.time ?? ''}`));
@@ -189,10 +188,8 @@ export default function Calendar({ ctx, onBack }: { ctx: Ctx; onBack: () => void
       const showDate = e.data.date !== lastDate;
       lastDate = e.data.date;
       const multi = (e.data._total ?? 1) > 1 || !!e.data.endDate;
-      const first = !e.data._n || e.data._n === 1;
-      const last = !e.data._n || e.data._n === e.data._total;
-      const startLabel = first ? (e.data.time || t('allDayShort')) : t('allDayShort');
-      const endLabel = last && e.data.end ? e.data.end : '';
+      const startLabel = e.data._ongoing ? t('allDayShort') : (e.data.time || t('allDayShort'));
+      const endLabel = e.data.end && !multi ? e.data.end : '';
       const showForm = editing === e.id && !formShown.has(e.id);
       if (showForm) formShown.add(e.id);
       const original = items.find((x) => x.id === e.id) ?? e;
@@ -221,9 +218,10 @@ export default function Calendar({ ctx, onBack }: { ctx: Ctx; onBack: () => void
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text style={s.text}>{e.title}</Text>
                     {multi && (
-                      <Text style={s.muted}>
-                        {e.data._total > 1 ? `${t('dayOf', { n: e.data._n, total: e.data._total })} · ` : ''}
-                        {shortDate(e.data._start ?? e.data.date, lang)} → {shortDate(e.data.endDate, lang)}
+                      <Text style={[s.muted, { color: c.primary, fontWeight: '600' }]}>
+                        🗓️ {shortDate(e.data._start ?? e.data.date, lang)}{e.data.time ? ` ${e.data.time}` : ''} → {shortDate(e.data.endDate, lang)}{e.data.end ? ` ${e.data.end}` : ''}
+                        {` · ${e.data._total} ${t('daysWord')}`}
+                        {e.data._ongoing ? ` · ${t('ongoing')} (${t('dayOf', { n: e.data._n, total: e.data._total })})` : ''}
                       </Text>
                     )}
                     {!!e.data.location && (

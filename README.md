@@ -102,6 +102,18 @@ Pour essayer la **version web** (celle qui servira pour l'iPhone), appuie sur la
 
 ## 🗺️ Prochaines étapes
 
+**Idées gardées pour plus tard :**
+- [ ] Identité : nom de l'app, logo, couleur principale choisie par le couple, photo de couple sur l'accueil
+- [ ] Micro-animations, petite vibration quand on coche, icônes à la place des émojis
+- [ ] Compteur de relation (« ensemble depuis 2 ans, 3 mois ») et dates importantes
+- [ ] Idées de date → bouton « Planifier » qui crée un événement dans le calendrier
+- [ ] Dépenses : catégories, graphique du mois, photo du ticket
+- [ ] Souvenirs : journal ou galerie photo partagée
+- [ ] Mot doux / humeur du jour affiché sur l'accueil de l'autre
+- [ ] Recherche dans toute l'app
+- [ ] Notification « X a ajouté une dépense » (demande une vraie app installée, pas Expo Go)
+
+**Mise en ligne :**
 - [ ] Mettre la version web en ligne gratuitement, installable sur iPhone (Safari → Partager → *Sur l'écran d'accueil*)
 - [ ] Fabriquer un fichier APK pour installer l'app sur Android sans Expo Go
 - [ ] Icône et écran de démarrage personnalisés

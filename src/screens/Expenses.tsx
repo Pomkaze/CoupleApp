@@ -9,7 +9,7 @@ import { memberName, useItems } from '../useItems';
 
 
 /** Calcule combien chacun a payé en trop (+) ou en moins (-). */
-function computeBalances(expenses: Item[]) {
+export function computeBalances(expenses: Item[]) {
   const bal: Record<string, number> = {};
   for (const e of expenses) {
     const amount = Number(e.data.amount) || 0;
@@ -22,7 +22,7 @@ function computeBalances(expenses: Item[]) {
 }
 
 /** Trouve une liste simple de remboursements "X doit Y €  à Z". */
-function settle(bal: Record<string, number>) {
+export function settle(bal: Record<string, number>) {
   const debtors = Object.entries(bal).filter(([, v]) => v < -0.005).map(([u, v]) => ({ u, v: -v }));
   const creditors = Object.entries(bal).filter(([, v]) => v > 0.005).map(([u, v]) => ({ u, v }));
   debtors.sort((a, b) => b.v - a.v);
@@ -86,7 +86,7 @@ function ExpenseForm({ ctx, initial, onSave, onCancel }: {
   );
 }
 
-export default function Expenses({ ctx, onBack }: { ctx: Ctx; onBack: () => void }) {
+export default function Expenses({ ctx, onBack }: { ctx: Ctx; onBack?: () => void }) {
   const { c: colors, s: styles, t, lang } = useApp();
   const euros = (n: number) => money(n, lang);
   const name = (u?: string) => memberName(ctx, u, t('formerMember'));

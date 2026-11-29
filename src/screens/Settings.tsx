@@ -1,11 +1,19 @@
 import React from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Platform, ScrollView, Switch, Text, View } from 'react-native';
+import { notify } from '../dialog';
+import { askPermission, cancelReminders, notificationsAvailable } from '../notifications';
 import { Lang } from '../i18n';
 import { ThemeMode, useApp } from '../settings';
 import { Card, Chips, Header } from '../ui';
 
-export default function Settings({ onBack }: { onBack: () => void }) {
-  const { s, t, lang, setLang, themeMode, setThemeMode } = useApp();
+export default function Settings({ onBack }: { onBack?: () => void }) {
+  const { c, s, t, lang, setLang, themeMode, setThemeMode, notifOn, setNotifOn } = useApp();
+  const toggleNotif = async (on: boolean) => {
+    if (!on) { setNotifOn(false); cancelReminders(); return; }
+    if (!notificationsAvailable()) return notify(t('notifications'), t('notifUnavailable'));
+    if (await askPermission()) setNotifOn(true);
+    else notify(t('notifications'), t('notifDenied'));
+  };
   return (
     <View style={s.screen}>
       <Header title={t('settings')} onBack={onBack} />
@@ -26,6 +34,18 @@ export default function Settings({ onBack }: { onBack: () => void }) {
             ]}
             selected={[themeMode]} onToggle={setThemeMode} />
           <Text style={s.muted}>{t('themeAutoHelp')}</Text>
+        </Card>
+        <Card style={{ gap: 10 }}>
+          <Text style={s.bold}>{t('notifications')} 🔔</Text>
+          {Platform.OS === 'web' ? <Text style={s.muted}>{t('notifWeb')}</Text> : (
+            <>
+              <View style={[s.row, { justifyContent: 'space-between' }]}>
+                <Text style={s.text}>{t('notifEnable')}</Text>
+                <Switch value={notifOn} onValueChange={toggleNotif} trackColor={{ true: c.primary }} thumbColor="#fff" />
+              </View>
+              <Text style={s.muted}>{t('notifHelp')}</Text>
+            </>
+          )}
         </Card>
       </ScrollView>
     </View>
