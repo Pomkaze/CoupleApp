@@ -5,7 +5,7 @@
 // La clé "anon" est faite pour être dans l'application : elle ne donne
 // accès qu'aux données autorisées par les règles de sécurité (schema.sql).
 export const SUPABASE_URL = 'https://ofxxndhbouldsndzgbdm.supabase.co';
-export const SUPABASE_ANON_KEY = 'VOTRE-CLE-ANON';
+export const SUPABASE_ANON_KEY = 'sb_publishable_ea4yp4aFmE5tojhZm3_hIA_LlHOVG1j';
 
 export const isConfigured =
   !SUPABASE_URL.includes('VOTRE-PROJET') && !SUPABASE_ANON_KEY.includes('VOTRE-CLE');
