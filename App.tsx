@@ -10,7 +10,7 @@ import Expenses from './src/screens/Expenses';
 import Gifts from './src/screens/Gifts';
 import GroupScreen from './src/screens/Group';
 import Home, { Tiles } from './src/screens/Home';
-import ListScreen from './src/screens/ListScreen';
+import DateIdeas from './src/screens/DateIdeas';
 import Onboarding from './src/screens/Onboarding';
 import Contacts from './src/screens/Contacts';
 import Settings from './src/screens/Settings';
@@ -191,7 +191,7 @@ function Main() {
       case 'shopping': return <Shopping ctx={ctx} onBack={back} />;
       case 'contacts': return <Contacts ctx={ctx} onBack={back} />;
       case 'date_idea':
-        return <ListScreen ctx={ctx} kind="date_idea" title={t('dateIdeas')} placeholder={t('dateIdeaPh')} emptyText={t('dateIdeasEmpty')} onBack={back} />;
+        return <DateIdeas ctx={ctx} onBack={back} />;
       case 'group':
         return (
           <GroupScreen ctx={ctx} groups={groups.map((g) => g.group)} onBack={back}

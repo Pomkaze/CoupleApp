@@ -34,20 +34,22 @@ function IconButton({ icon, onPress }: { icon: string; onPress: () => void }) {
 }
 
 /** Formulaire d'un événement (ajout ou modification). */
-function EventForm({ initial, onSave, onCancel }: {
+export function EventForm({ initial, draft, onSave, onCancel }: {
   initial?: Item;
+  /** pré-remplissage (ex : depuis une idée de date) */
+  draft?: { title?: string; location?: string };
   onSave: (title: string, data: Record<string, any>) => Promise<void>;
   onCancel: () => void;
 }) {
   const { c, s, t } = useApp();
   const d = initial?.data ?? {};
-  const [title, setTitle] = useState(initial?.title ?? '');
+  const [title, setTitle] = useState(initial?.title ?? draft?.title ?? '');
   const [date, setDate] = useState(toInputDate(d.date));
   const [endDate, setEndDate] = useState(toInputDate(d.endDate));
   const [allDay, setAllDay] = useState<boolean>(initial ? !d.time : false);
   const [start, setStart] = useState<string>(d.time ?? '');
   const [end, setEnd] = useState<string>(d.end ?? '');
-  const [place, setPlace] = useState<string>(d.location ?? '');
+  const [place, setPlace] = useState<string>(d.location ?? draft?.location ?? '');
   const [picker, setPicker] = useState<null | 'date' | 'endDate' | 'start' | 'end'>(null);
 
   const startOk = parseTime(start);

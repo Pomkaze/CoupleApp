@@ -2,7 +2,7 @@ export type Group = { id: string; name: string; invite_code: string };
 
 export type Member = { user_id: string; display_name: string };
 
-export type ItemKind = 'expense' | 'date_idea' | 'todo' | 'shopping' | 'shopping_list' | 'event' | 'gift' | 'size' | 'contact';
+export type ItemKind = 'expense' | 'date_idea' | 'todo' | 'shopping' | 'shopping_list' | 'event' | 'gift' | 'size' | 'contact' | 'date_categories';
 
 /** Un élément, une fois déchiffré sur le téléphone. */
 export type Item = {

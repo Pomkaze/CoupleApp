@@ -5,7 +5,7 @@ Une application pour centraliser la vie à deux… ou à plus (couples, trouples
 | | |
 |---|---|
 | 💶 **Dépenses** | Comme Tricount : qui a payé quoi, qui doit combien à qui (toucher pour modifier) |
-| 🍷 **Idées de date** | Vos envies de sorties, à cocher une fois faites |
+| 🍷 **Idées de date** | Catégories (5 par défaut, personnalisables), budget, durée, lieu, liens, « Planifier » dans le calendrier, note ⭐ et souvenir une fois faite |
 | ✅ **To-do** | Les tâches à partager, avec date limite et tags (#administratif…) |
 | 📅 **Calendrier** | Événements avec petit calendrier, heure qui défile, heure de fin, lieu (ouvre Google Maps), anniversaires |
 | 🛒 **Courses** | Plusieurs listes (Lidl, courses rêvées…), tris A→Z / récents, masquer les cochés |
@@ -106,7 +106,6 @@ Pour essayer la **version web** (celle qui servira pour l'iPhone), appuie sur la
 - [ ] Identité : nom de l'app, logo, couleur principale choisie par le couple, photo de couple sur l'accueil
 - [ ] Micro-animations, petite vibration quand on coche, icônes à la place des émojis
 - [ ] Compteur de relation (« ensemble depuis 2 ans, 3 mois ») et dates importantes
-- [ ] Idées de date → bouton « Planifier » qui crée un événement dans le calendrier
 - [ ] Dépenses : catégories, graphique du mois, photo du ticket
 - [ ] Souvenirs : journal ou galerie photo partagée
 - [ ] Mot doux / humeur du jour affiché sur l'accueil de l'autre
