@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, Switch, Text, View } from 'react-native';
-import { confirmDelete } from '../dialog';
+import { ask, confirmDelete } from '../dialog';
 import { useApp } from '../settings';
 import { Ctx, Item } from '../types';
 import { Button, Card, Chips, DeleteX, Empty, Header, Input } from '../ui';
@@ -86,6 +86,12 @@ export default function Shopping({ ctx, onBack }: { ctx: Ctx; onBack: () => void
     }, t('thisList'));
   };
 
+  /** Supprime tous les articles de la liste affichée, mais garde la liste. */
+  const emptyList = () => {
+    ask(t('emptyListTitle'), t('emptyListMsg', { n: inList.length, name: currentName }), t('emptyListYes'),
+      () => inList.forEach((i) => articles.remove(i.id)), '🧹');
+  };
+
   const createList = async () => {
     const name = listName.trim();
     if (!name) return;
@@ -153,6 +159,11 @@ export default function Shopping({ ctx, onBack }: { ctx: Ctx; onBack: () => void
             <Pressable onPress={() => { setListForm('rename'); setListName(currentName); }}>
               <Text style={{ color: c.primary, fontWeight: '600' }}>✏️ {t('renameList')}</Text>
             </Pressable>
+            {inList.length > 0 && (
+              <Pressable onPress={emptyList}>
+                <Text style={{ color: c.primary, fontWeight: '600' }}>🧹 {t('emptyList')}</Text>
+              </Pressable>
+            )}
             <Pressable onPress={deleteList}>
               <Text style={{ color: c.red, fontWeight: '600' }}>🗑️ {t('deleteList')}</Text>
             </Pressable>
