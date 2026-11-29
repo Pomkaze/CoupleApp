@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "Couple",
+    "slug": "coupleapp",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.pomkaze.coupleapp"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.pomkaze.coupleapp"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "output": "single",
+      "name": "Couple",
+      "shortName": "Couple",
+      "themeColor": "#E5556F",
+      "backgroundColor": "#FFF7F5",
+      "display": "standalone"
+    }
+  }
+}
