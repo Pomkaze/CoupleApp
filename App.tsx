@@ -11,6 +11,7 @@ import Gifts from './src/screens/Gifts';
 import GroupScreen from './src/screens/Group';
 import Home, { Tiles } from './src/screens/Home';
 import DateIdeas from './src/screens/DateIdeas';
+import DialogHost from './src/DialogHost';
 import Onboarding from './src/screens/Onboarding';
 import Contacts from './src/screens/Contacts';
 import Settings from './src/screens/Settings';
@@ -42,6 +43,7 @@ export default function App() {
     <SafeAreaProvider>
       <SettingsProvider>
         <Shell />
+        <DialogHost />
       </SettingsProvider>
     </SafeAreaProvider>
   );
