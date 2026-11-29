@@ -57,7 +57,7 @@ const fr = {
   shoppingEmpty: 'La liste de courses est vide.',
   dateIdeaPh: 'Ex : Pique-nique au bord du lac',
   dateIdeasEmpty: 'Ajoutez vos idées de sorties en amoureux 💕',
-  clearChecked: 'Effacer les {n} éléments cochés',
+  clearChecked: '✓ Retirer les cochés ({n})',
   checkedItems: 'les éléments cochés',
 
   // courses : listes et tris
@@ -66,6 +66,7 @@ const fr = {
   newListPh: 'Nom de la liste (ex : Lidl, Courses rêvées ✨)',
   renameList: 'Renommer',
   emptyList: 'Vider',
+  emptyListBig: 'Vider la liste ({n})',
   emptyListTitle: 'Vider la liste ?',
   emptyListMsg: 'Les {n} articles de « {name} » seront supprimés. La liste, elle, reste là.',
   emptyListYes: 'Vider',
@@ -394,7 +395,7 @@ const en: Record<TKey, string> = {
   shoppingEmpty: 'The grocery list is empty.',
   dateIdeaPh: 'E.g. Picnic by the lake',
   dateIdeasEmpty: 'Add your date night ideas 💕',
-  clearChecked: 'Clear the {n} checked items',
+  clearChecked: '✓ Remove checked ({n})',
   checkedItems: 'the checked items',
 
   mainList: 'Groceries',
@@ -402,6 +403,7 @@ const en: Record<TKey, string> = {
   newListPh: 'List name (e.g. Lidl, Dream groceries ✨)',
   renameList: 'Rename',
   emptyList: 'Empty',
+  emptyListBig: 'Empty the list ({n})',
   emptyListTitle: 'Empty the list?',
   emptyListMsg: 'The {n} items of “{name}” will be deleted. The list itself stays.',
   emptyListYes: 'Empty',

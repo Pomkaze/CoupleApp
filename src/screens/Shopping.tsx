@@ -7,7 +7,6 @@ import { Button, Card, Chips, DeleteX, Empty, Header, Input } from '../ui';
 import { useItems } from '../useItems';
 import { Check } from './ListScreen';
 
-type Sort = 'recent' | 'oldest' | 'az';
 const MAIN = '__main'; // la liste "Courses" par défaut
 
 export default function Shopping({ ctx, onBack }: { ctx: Ctx; onBack: () => void }) {
@@ -17,7 +16,6 @@ export default function Shopping({ ctx, onBack }: { ctx: Ctx; onBack: () => void
 
   const [current, setCurrent] = useState<string>(MAIN);
   const [text, setText] = useState('');
-  const [sort, setSort] = useState<Sort>('recent');
   const [hideChecked, setHideChecked] = useState(false);
   const [listForm, setListForm] = useState<null | 'new' | 'rename'>(null);
   const [listName, setListName] = useState('');
@@ -48,8 +46,6 @@ export default function Shopping({ ctx, onBack }: { ctx: Ctx; onBack: () => void
     .filter((i) => !(hideChecked && i.done))
     .sort((a, b) => {
       if (a.done !== b.done) return Number(a.done) - Number(b.done);
-      if (sort === 'az') return a.title.localeCompare(b.title, undefined, { sensitivity: 'base' });
-      if (sort === 'oldest') return a.created_at.localeCompare(b.created_at);
       return b.created_at.localeCompare(a.created_at);
     });
   const checked = inList.filter((i) => i.done);
@@ -159,11 +155,6 @@ export default function Shopping({ ctx, onBack }: { ctx: Ctx; onBack: () => void
             <Pressable onPress={() => { setListForm('rename'); setListName(currentName); }}>
               <Text style={{ color: c.primary, fontWeight: '600' }}>✏️ {t('renameList')}</Text>
             </Pressable>
-            {inList.length > 0 && (
-              <Pressable onPress={emptyList}>
-                <Text style={{ color: c.primary, fontWeight: '600' }}>🧹 {t('emptyList')}</Text>
-              </Pressable>
-            )}
             <Pressable onPress={deleteList}>
               <Text style={{ color: c.red, fontWeight: '600' }}>🗑️ {t('deleteList')}</Text>
             </Pressable>
@@ -177,18 +168,10 @@ export default function Shopping({ ctx, onBack }: { ctx: Ctx; onBack: () => void
           <Button title="+" onPress={addArticle} />
         </View>}
 
-        {/* Tris */}
-        {inList.length > 1 && (
-          <View style={[s.row, { justifyContent: 'space-between', flexWrap: 'wrap' }]}>
-            <Chips<Sort>
-              options={[{ value: 'recent', label: t('sortRecent') }, { value: 'oldest', label: t('sortOldest') }, { value: 'az', label: t('sortAZ') }]}
-              selected={[sort]} onToggle={setSort} />
-            {checked.length > 0 && (
-              <View style={s.row}>
-                <Text style={s.muted}>{t('hideChecked')}</Text>
-                <Switch value={hideChecked} onValueChange={setHideChecked} trackColor={{ true: c.primary }} thumbColor="#fff" />
-              </View>
-            )}
+        {checked.length > 0 && (
+          <View style={[s.row, { justifyContent: 'flex-end' }]}>
+            <Text style={s.muted}>{t('hideChecked')}</Text>
+            <Switch value={hideChecked} onValueChange={setHideChecked} trackColor={{ true: c.primary }} thumbColor="#fff" />
           </View>
         )}
 
@@ -223,9 +206,14 @@ export default function Shopping({ ctx, onBack }: { ctx: Ctx; onBack: () => void
           ),
         )}
         {shown.length > 0 && <Text style={[s.muted, { textAlign: 'center' }]}>{t('itemHint')}</Text>}
-        {checked.length > 1 && (
-          <Button title={t('clearChecked', { n: checked.length })} variant="secondary"
-            onPress={() => confirmDelete(() => checked.forEach((i) => articles.remove(i.id)), t('checkedItems'))} />
+        {inList.length > 0 && (
+          <View style={{ gap: 10, marginTop: 6 }}>
+            {checked.length > 0 && checked.length < inList.length && (
+              <Button title={t('clearChecked', { n: checked.length })} variant="secondary"
+                onPress={() => confirmDelete(() => checked.forEach((i) => articles.remove(i.id)), t('checkedItems'))} />
+            )}
+            <Button title={`🧹 ${t('emptyListBig', { n: inList.length })}`} onPress={emptyList} />
+          </View>
         )}
       </ScrollView>
     </View>
