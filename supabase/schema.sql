@@ -31,7 +31,7 @@ create table if not exists public.group_members (
 create table if not exists public.items (
   id uuid primary key default gen_random_uuid(),
   group_id uuid not null references public.groups(id) on delete cascade,
-  kind text not null check (kind in ('expense','date_idea','todo','shopping','event','gift','size')),
+  kind text not null, -- expense, date_idea, todo, shopping, shopping_list, event, gift, size, contact…
   payload text not null,
   done boolean not null default false,
   created_by uuid references auth.users(id) on delete set null default auth.uid(),

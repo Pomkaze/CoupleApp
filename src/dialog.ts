@@ -36,3 +36,7 @@ export function confirmDelete(onYes: () => void, what?: string) {
 export function oops(message: string) {
   notify(translate(lang, 'oops'), message);
 }
+
+export function needDbUpdateMessage() {
+  return translate(lang, 'needDbUpdate');
+}

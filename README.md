@@ -4,13 +4,14 @@ Une application pour centraliser la vie à deux… ou à plus (couples, trouples
 
 | | |
 |---|---|
-| 💶 **Dépenses** | Comme Tricount : qui a payé quoi, et qui doit combien à qui |
+| 💶 **Dépenses** | Comme Tricount : qui a payé quoi, qui doit combien à qui (toucher pour modifier) |
 | 🍷 **Idées de date** | Vos envies de sorties, à cocher une fois faites |
 | ✅ **To-do** | Les tâches à partager, avec date limite et tags (#administratif…) |
-| 📅 **Calendrier** | Les événements à venir |
-| 🛒 **Courses** | La liste de courses commune |
+| 📅 **Calendrier** | Événements avec petit calendrier, heure qui défile, heure de fin, lieu (ouvre Google Maps), anniversaires |
+| 🛒 **Courses** | Plusieurs listes (Lidl, courses rêvées…), tris A→Z / récents, masquer les cochés |
 | 🎁 **Idées cadeaux** | Avec prix, lien, détails, et un mode « surprise » caché à la personne concernée |
 | 👕 **Tailles** | Les tailles de chacun (haut, bas, chaussures…) |
+| 📇 **Contacts** | Fiche de chaque membre (anniversaire, adresse, téléphone) et des proches, prochains anniversaires |
 | ⚙️ **Réglages** | Français / English, thème jour ☀️ / nuit 🌙 (auto selon l'heure) |
 
 ## 🔒 Vie privée : chiffrement de bout en bout
@@ -52,6 +53,11 @@ renvoyer l'invitation (écran **Groupe → Partager**).
    Ces deux valeurs peuvent être partagées sans risque : la sécurité repose sur les règles
    du fichier `schema.sql` et sur le chiffrement.
 7. Mets ces deux valeurs dans [`src/config.ts`](src/config.ts) (ou envoie-les à Claude, qui le fera).
+
+### 🔄 Mises à jour de la base de données
+
+Quand une nouvelle version en a besoin, un fichier apparaît dans [`supabase/updates/`](supabase/updates/).
+Copie-colle chaque nouveau fichier dans **SQL Editor → New query → Run** (une seule fois par fichier).
 
 ### Étape 2 — Installer les outils sur ton ordinateur (une seule fois)
 

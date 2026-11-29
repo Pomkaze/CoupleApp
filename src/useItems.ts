@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { decrypt, encrypt } from './crypto';
-import { oops } from './dialog';
+import { needDbUpdateMessage, oops } from './dialog';
 import { supabase } from './supabase';
 import { Ctx, Item, ItemKind } from './types';
 
@@ -49,7 +49,7 @@ export function useItems(ctx: Ctx, kind: ItemKind) {
   const add = async (title: string, data: Record<string, any> = {}) => {
     const payload = encrypt(key, { title, data });
     const { error } = await supabase.from('items').insert({ group_id: groupId, kind, payload });
-    if (error) oops(error.message);
+    if (error) oops(error.message.includes('items_kind_check') ? needDbUpdateMessage() : error.message);
     else reload();
   };
 

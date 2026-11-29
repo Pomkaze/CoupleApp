@@ -32,6 +32,8 @@ export default function ListScreen({ ctx, kind, title, placeholder, emptyText, o
   const { c, s, t } = useApp();
   const { items, loading, add, update, remove } = useItems(ctx, kind);
   const [text, setText] = useState('');
+  const [editing, setEditing] = useState<string | null>(null);
+  const [editText, setEditText] = useState('');
 
   const submit = () => {
     if (!text.trim()) return;
@@ -55,21 +57,38 @@ export default function ListScreen({ ctx, kind, title, placeholder, emptyText, o
         keyExtractor={(i) => i.id}
         contentContainerStyle={s.content}
         ListEmptyComponent={loading ? undefined : <Empty text={emptyText} />}
-        renderItem={({ item }) => (
-          <Card style={{ paddingVertical: 10 }}>
-            <View style={s.row}>
-              <Check on={item.done} onPress={() => update(item, { done: !item.done })} />
-              <Text style={[s.text, { flex: 1 }, item.done && { textDecorationLine: 'line-through', color: c.muted }]}>
-                {item.title}
-              </Text>
-              <DeleteX onPress={() => confirmDelete(() => remove(item.id))} />
-            </View>
-          </Card>
-        )}
-        ListFooterComponent={doneItems.length > 1 ? (
-          <Button title={t('clearChecked', { n: doneItems.length })} variant="secondary"
-            onPress={() => confirmDelete(() => doneItems.forEach((i) => remove(i.id)), t('checkedItems'))} />
-        ) : undefined}
+        renderItem={({ item }) =>
+          editing === item.id ? (
+            <Card style={{ gap: 10 }}>
+              <Input value={editText} onChangeText={setEditText} autoFocus multiline />
+              <View style={s.row}>
+                <Button title={t('cancel')} variant="secondary" onPress={() => setEditing(null)} style={{ flex: 1 }} />
+                <Button title={t('save')} style={{ flex: 1 }}
+                  onPress={() => { if (editText.trim()) update(item, { title: editText.trim() }); setEditing(null); }} />
+              </View>
+            </Card>
+          ) : (
+            <Pressable onPress={() => { setEditing(item.id); setEditText(item.title); }}>
+              <Card style={{ paddingVertical: 10 }}>
+                <View style={s.row}>
+                  <Check on={item.done} onPress={() => update(item, { done: !item.done })} />
+                  <Text style={[s.text, { flex: 1 }, item.done && { textDecorationLine: 'line-through', color: c.muted }]}>
+                    {item.title}
+                  </Text>
+                  <DeleteX onPress={() => confirmDelete(() => remove(item.id))} />
+                </View>
+              </Card>
+            </Pressable>
+          )}
+        ListFooterComponent={
+          <View style={{ gap: 12 }}>
+            {items.length > 0 && <Text style={[s.muted, { textAlign: 'center' }]}>{t('itemHint')}</Text>}
+            {doneItems.length > 1 && (
+              <Button title={t('clearChecked', { n: doneItems.length })} variant="secondary"
+                onPress={() => confirmDelete(() => doneItems.forEach((i) => remove(i.id)), t('checkedItems'))} />
+            )}
+          </View>
+        }
       />
     </View>
   );

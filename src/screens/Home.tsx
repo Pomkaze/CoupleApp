@@ -12,6 +12,7 @@ const TILES: { screen: ScreenName; emoji: string; label: TKey }[] = [
   { screen: 'shopping', emoji: '🛒', label: 'shopping' },
   { screen: 'gifts', emoji: '🎁', label: 'gifts' },
   { screen: 'sizes', emoji: '👕', label: 'sizes' },
+  { screen: 'contacts', emoji: '📇', label: 'contacts' },
   { screen: 'group', emoji: '👥', label: 'group' },
   { screen: 'settings', emoji: '⚙️', label: 'settings' },
 ];

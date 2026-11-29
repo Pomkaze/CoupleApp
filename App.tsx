@@ -12,7 +12,9 @@ import GroupScreen from './src/screens/Group';
 import Home from './src/screens/Home';
 import ListScreen from './src/screens/ListScreen';
 import Onboarding from './src/screens/Onboarding';
+import Contacts from './src/screens/Contacts';
 import Settings from './src/screens/Settings';
+import Shopping from './src/screens/Shopping';
 import Sizes from './src/screens/Sizes';
 import Todo from './src/screens/Todo';
 import { supabase } from './src/supabase';
@@ -174,8 +176,8 @@ function Main() {
     case 'sizes': return <Sizes ctx={ctx} onBack={back} />;
     case 'todo': return <Todo ctx={ctx} onBack={back} />;
     case 'settings': return <Settings onBack={back} />;
-    case 'shopping':
-      return <ListScreen ctx={ctx} kind="shopping" title={t('shopping')} placeholder={t('addArticle')} emptyText={t('shoppingEmpty')} onBack={back} />;
+    case 'shopping': return <Shopping ctx={ctx} onBack={back} />;
+    case 'contacts': return <Contacts ctx={ctx} onBack={back} />;
     case 'date_idea':
       return <ListScreen ctx={ctx} kind="date_idea" title={t('dateIdeas')} placeholder={t('dateIdeaPh')} emptyText={t('dateIdeasEmpty')} onBack={back} />;
     case 'group':
