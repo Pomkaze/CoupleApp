@@ -119,3 +119,9 @@ export function daysUntil(iso: string, today = todayIso()) {
   const b = new Date(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));
   return Math.round((b.getTime() - a.getTime()) / 86400000);
 }
+
+/** "2026-12-12" + 3 jours -> "2026-12-15" */
+export function addDays(iso: string, n: number) {
+  const d = new Date(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10) + n);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}

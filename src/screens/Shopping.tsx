@@ -26,13 +26,22 @@ export default function Shopping({ ctx, onBack }: { ctx: Ctx; onBack: () => void
   const [editList, setEditList] = useState(MAIN);
 
   const listOf = (i: Item) => i.data.list ?? MAIN;
-  const sortedLists = [...lists.items].sort((a, b) => a.created_at.localeCompare(b.created_at));
+  // La liste principale n'a pas de "dossier" au départ. Si on la renomme ou la supprime,
+  // on enregistre ce choix dans un élément spécial (data.main = true).
+  const mainItem = lists.items.find((l) => l.data.main);
+  const mainHidden = !!mainItem?.data.hidden;
+  const sortedLists = lists.items.filter((l) => !l.data.main).sort((a, b) => a.created_at.localeCompare(b.created_at));
   const currentList = sortedLists.find((l) => l.id === current);
   const remaining = (id: string) => articles.items.filter((i) => listOf(i) === id && !i.done).length;
   const listOptions = [
-    { value: MAIN, label: `🛒 ${t('mainList')}` },
+    ...(mainHidden ? [] : [{ value: MAIN, label: mainItem ? mainItem.title : `🛒 ${t('mainList')}` }]),
     ...sortedLists.map((l) => ({ value: l.id, label: l.title })),
   ];
+  // si la liste affichée n'existe plus (supprimée), on bascule sur la première disponible
+  if (!lists.loading && listOptions.length > 0 && !listOptions.some((o) => o.value === current)) {
+    setTimeout(() => setCurrent(listOptions[0].value), 0);
+  }
+  const currentName = current === MAIN ? (mainItem?.title ?? t('mainList')) : currentList?.title ?? '';
 
   const inList = articles.items.filter((i) => listOf(i) === current);
   const shown = inList
@@ -54,19 +63,41 @@ export default function Shopping({ ctx, onBack }: { ctx: Ctx; onBack: () => void
   const saveList = async () => {
     const name = listName.trim();
     if (!name) return;
-    if (listForm === 'rename' && currentList) await lists.update(currentList, { title: name });
+    if (listForm === 'rename' && current === MAIN) {
+      if (mainItem) await lists.update(mainItem, { title: name });
+      else await lists.add(name, { main: true });
+    } else if (listForm === 'rename' && currentList) await lists.update(currentList, { title: name });
     else await lists.add(name);
     setListForm(null);
     setListName('');
   };
 
   const deleteList = () => {
-    if (!currentList) return;
     confirmDelete(async () => {
-      articles.items.filter((i) => listOf(i) === currentList.id).forEach((i) => articles.remove(i.id));
-      await lists.remove(currentList.id);
-      setCurrent(MAIN);
+      articles.items.filter((i) => listOf(i) === current).forEach((i) => articles.remove(i.id));
+      if (current === MAIN) {
+        if (mainItem) await lists.update(mainItem, { data: { ...mainItem.data, hidden: true } });
+        else await lists.add(t('mainList'), { main: true, hidden: true });
+      } else if (currentList) {
+        await lists.remove(currentList.id);
+      }
+      const next = listOptions.find((o) => o.value !== current);
+      setCurrent(next ? next.value : MAIN);
     }, t('thisList'));
+  };
+
+  const createList = async () => {
+    const name = listName.trim();
+    if (!name) return;
+    // s'il n'y a plus aucune liste, la nouvelle reprend la place de la liste principale
+    if (listOptions.length === 0 && mainItem) {
+      await lists.update(mainItem, { title: name, data: { main: true } });
+      setCurrent(MAIN);
+      setListForm(null);
+      setListName('');
+      return;
+    }
+    await saveList();
   };
 
   const startEdit = (i: Item) => {
@@ -109,16 +140,17 @@ export default function Shopping({ ctx, onBack }: { ctx: Ctx; onBack: () => void
 
         {listForm && (
           <Card style={{ gap: 10 }}>
-            <Input value={listName} onChangeText={setListName} placeholder={t('newListPh')} autoFocus onSubmitEditing={saveList} />
+            <Input value={listName} onChangeText={setListName} placeholder={t('newListPh')} autoFocus onSubmitEditing={createList} />
             <View style={s.row}>
               <Button title={t('cancel')} variant="secondary" onPress={() => setListForm(null)} style={{ flex: 1 }} />
-              <Button title={t('save')} onPress={saveList} style={{ flex: 1 }} />
+              <Button title={t('save')} onPress={createList} style={{ flex: 1 }} />
             </View>
           </Card>
         )}
-        {currentList && !listForm && (
+        {listOptions.length === 0 && !listForm && <Empty text={t('noLists')} />}
+        {listOptions.length > 0 && !listForm && (
           <View style={[s.row, { justifyContent: 'flex-end', gap: 16 }]}>
-            <Pressable onPress={() => { setListForm('rename'); setListName(currentList.title); }}>
+            <Pressable onPress={() => { setListForm('rename'); setListName(currentName); }}>
               <Text style={{ color: c.primary, fontWeight: '600' }}>✏️ {t('renameList')}</Text>
             </Pressable>
             <Pressable onPress={deleteList}>
@@ -128,11 +160,11 @@ export default function Shopping({ ctx, onBack }: { ctx: Ctx; onBack: () => void
         )}
 
         {/* Ajout rapide */}
-        <View style={s.row}>
+        {listOptions.length > 0 && <View style={s.row}>
           <Input style={{ flex: 1, minWidth: 0 }} value={text} onChangeText={setText} placeholder={t('addArticle')}
             onSubmitEditing={addArticle} returnKeyType="done" blurOnSubmit={false} />
           <Button title="+" onPress={addArticle} />
-        </View>
+        </View>}
 
         {/* Tris */}
         {inList.length > 1 && (
@@ -149,7 +181,7 @@ export default function Shopping({ ctx, onBack }: { ctx: Ctx; onBack: () => void
           </View>
         )}
 
-        {!articles.loading && shown.length === 0 && <Empty text={t('shoppingEmpty')} />}
+        {!articles.loading && listOptions.length > 0 && shown.length === 0 && <Empty text={t('shoppingEmpty')} />}
         {shown.map((item) =>
           editing === item.id ? (
             <Card key={item.id} style={{ gap: 10 }}>

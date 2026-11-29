@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Linking, Pressable, ScrollView, Switch, Text, View } from 'react-native';
-import { addMinutes, longDate, minutesBetween, parseDate, parseTime, toInputDate, todayIso } from '../dates';
+import { addDays, addMinutes, daysUntil, longDate, minutesBetween, parseDate, parseTime, shortDate, toInputDate, todayIso } from '../dates';
 import { confirmDelete, notify } from '../dialog';
 import { DatePicker, TimePicker } from '../pickers';
 import { useApp } from '../settings';
@@ -43,11 +43,12 @@ function EventForm({ initial, onSave, onCancel }: {
   const d = initial?.data ?? {};
   const [title, setTitle] = useState(initial?.title ?? '');
   const [date, setDate] = useState(toInputDate(d.date));
+  const [endDate, setEndDate] = useState(toInputDate(d.endDate));
   const [allDay, setAllDay] = useState<boolean>(initial ? !d.time : false);
   const [start, setStart] = useState<string>(d.time ?? '');
   const [end, setEnd] = useState<string>(d.end ?? '');
   const [place, setPlace] = useState<string>(d.location ?? '');
-  const [picker, setPicker] = useState<null | 'date' | 'start' | 'end'>(null);
+  const [picker, setPicker] = useState<null | 'date' | 'endDate' | 'start' | 'end'>(null);
 
   const startOk = parseTime(start);
   const currentDuration = startOk && parseTime(end) ? minutesBetween(startOk, parseTime(end)!) : null;
@@ -62,6 +63,13 @@ function EventForm({ initial, onSave, onCancel }: {
     if (!title.trim()) return notify(t('titleWord'), t('eventMissing'));
     const iso = parseDate(date);
     if (!iso) return notify(t('dateWord'), t('dateBad'));
+    let endIso = '';
+    if (endDate.trim()) {
+      const p = parseDate(endDate);
+      if (!p) return notify(t('dateWord'), t('dateBad'));
+      if (p < iso) return notify(t('dateWord'), t('endDateBefore'));
+      if (p > iso) endIso = p;
+    }
     let time = '', endTime = '';
     if (!allDay) {
       if (start.trim()) {
@@ -72,21 +80,26 @@ function EventForm({ initial, onSave, onCancel }: {
       if (end.trim() && time) {
         const p = parseTime(end);
         if (!p) return notify(t('timeWord'), t('timeBad'));
-        if (minutesBetween(time, p) <= 0) return notify(t('timeWord'), t('endBeforeStart'));
+        if (!endIso && minutesBetween(time, p) <= 0) return notify(t('timeWord'), t('endBeforeStart'));
         endTime = p;
       }
     }
-    await onSave(title.trim(), { date: iso, time, end: endTime, location: place.trim() });
+    await onSave(title.trim(), { date: iso, endDate: endIso, time, end: endTime, location: place.trim() });
   };
 
   return (
     <Card style={{ gap: 10 }}>
       <Input value={title} onChangeText={setTitle} placeholder={t('eventPh')} />
 
-      <Text style={s.label}>{t('dateWord')}</Text>
+      <Text style={s.label}>{t('dateStart')}</Text>
       <View style={s.row}>
         <Input style={{ flex: 1, minWidth: 0 }} value={date} onChangeText={setDate} placeholder={t('eventDatePh')} keyboardType="numbers-and-punctuation" />
         <IconButton icon="📅" onPress={() => setPicker('date')} />
+      </View>
+      <Text style={s.label}>{t('dateEnd')}</Text>
+      <View style={s.row}>
+        <Input style={{ flex: 1, minWidth: 0 }} value={endDate} onChangeText={setEndDate} placeholder="—" keyboardType="numbers-and-punctuation" />
+        <IconButton icon="📅" onPress={() => setPicker('endDate')} />
       </View>
 
       <View style={[s.row, { justifyContent: 'space-between' }]}>
@@ -122,6 +135,8 @@ function EventForm({ initial, onSave, onCancel }: {
 
       <DatePicker visible={picker === 'date'} value={parseDate(date)} onClose={() => setPicker(null)}
         onPick={(iso) => setDate(toInputDate(iso))} />
+      <DatePicker visible={picker === 'endDate'} value={parseDate(endDate) ?? parseDate(date)} onClose={() => setPicker(null)}
+        onPick={(iso) => setEndDate(toInputDate(iso))} />
       <TimePicker visible={picker === 'start'} title={t('pickTimeStart')} value={startOk} onClose={() => setPicker(null)}
         onPick={(v) => {
           // si une fin existait, on garde la même durée
@@ -151,17 +166,38 @@ export default function Calendar({ ctx, onBack }: { ctx: Ctx; onBack: () => void
     title: `🎂 ${t('birthdayOf', { name: b.name })}${b.age ? ` (${t('turnsAge', { n: b.age })})` : ''}`,
     data: { date: b.date, time: '', birthday: true },
   }));
-  const upcoming = [...sorted.filter((e) => e.data.date >= today), ...birthdays]
-    .sort((a, b) => `${a.data.date} ${a.data.time ?? ''}`.localeCompare(`${b.data.date} ${b.data.time ?? ''}`));
-  const past = sorted.filter((e) => e.data.date < today).reverse();
+  // Un événement sur plusieurs jours apparaît sous chacun de ses jours (à partir d'aujourd'hui).
+  const lastDay = (e: Item) => e.data.endDate || e.data.date;
+  const occurrences: Item[] = [];
+  for (const e of sorted) {
+    if (lastDay(e) < today) continue;
+    const total = daysUntil(lastDay(e), e.data.date) + 1;
+    for (let k = 0; k < Math.min(total, 366); k++) {
+      const day = addDays(e.data.date, k);
+      if (day < today) continue;
+      occurrences.push({ ...e, data: { ...e.data, date: day, _start: e.data.date, _n: k + 1, _total: total } });
+    }
+  }
+  const upcoming = [...occurrences, ...birthdays]
+    .sort((a, b) => `${a.data.date} ${a.data._n > 1 ? '' : a.data.time ?? ''}`.localeCompare(`${b.data.date} ${b.data._n > 1 ? '' : b.data.time ?? ''}`));
+  const past = sorted.filter((e) => lastDay(e) < today).reverse();
 
   const renderList = (list: Item[]) => {
     let lastDate = '';
+    const formShown = new Set<string>();
     return list.map((e) => {
       const showDate = e.data.date !== lastDate;
       lastDate = e.data.date;
+      const multi = (e.data._total ?? 1) > 1 || !!e.data.endDate;
+      const first = !e.data._n || e.data._n === 1;
+      const last = !e.data._n || e.data._n === e.data._total;
+      const startLabel = first ? (e.data.time || t('allDayShort')) : t('allDayShort');
+      const endLabel = last && e.data.end ? e.data.end : '';
+      const showForm = editing === e.id && !formShown.has(e.id);
+      if (showForm) formShown.add(e.id);
+      const original = items.find((x) => x.id === e.id) ?? e;
       return (
-        <View key={e.id} style={{ gap: 6 }}>
+        <View key={`${e.id}-${e.data.date}`} style={{ gap: 6 }}>
           {showDate && (
             <Text style={[s.label, { textTransform: 'capitalize' }]}>
               {e.data.date === today ? t('today') : longDate(e.data.date, lang)}
@@ -171,19 +207,25 @@ export default function Calendar({ ctx, onBack }: { ctx: Ctx; onBack: () => void
             <Card style={{ paddingVertical: 10 }}>
               <Text style={s.text}>{e.title}</Text>
             </Card>
-          ) : editing === e.id ? (
-            <EventForm initial={e} onCancel={() => setEditing(null)}
-              onSave={async (title, data) => { await update(e, { title, data }); setEditing(null); }} />
+          ) : showForm ? (
+            <EventForm initial={original} onCancel={() => setEditing(null)}
+              onSave={async (title, data) => { await update(original, { title, data }); setEditing(null); }} />
           ) : (
             <Pressable onPress={() => { setAdding(false); setEditing(e.id); }}>
               <Card style={{ paddingVertical: 10 }}>
                 <View style={s.row}>
                   <View style={{ width: 62 }}>
-                    <Text style={[s.text, { color: c.primary, fontWeight: '600' }, !e.data.time && { fontSize: 13 }]}>{e.data.time || t('allDayShort')}</Text>
-                    {!!e.data.end && <Text style={s.muted}>{e.data.end}</Text>}
+                    <Text style={[s.text, { color: c.primary, fontWeight: '600' }, startLabel === t('allDayShort') && { fontSize: 13 }]}>{startLabel}</Text>
+                    {!!endLabel && <Text style={s.muted}>→ {endLabel}</Text>}
                   </View>
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text style={s.text}>{e.title}</Text>
+                    {multi && (
+                      <Text style={s.muted}>
+                        {e.data._total > 1 ? `${t('dayOf', { n: e.data._n, total: e.data._total })} · ` : ''}
+                        {shortDate(e.data._start ?? e.data.date, lang)} → {shortDate(e.data.endDate, lang)}
+                      </Text>
+                    )}
                     {!!e.data.location && (
                       <Pressable onPress={() => openPlace(e.data.location)} hitSlop={6}>
                         <Text style={s.link} numberOfLines={1}>📍 {e.data.location}</Text>
