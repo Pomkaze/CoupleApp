@@ -6,13 +6,36 @@
  * que dans le lien d'invitation. Tout ce qui part vers Supabase est chiffré
  * avec cette clé (algorithme XSalsa20-Poly1305 de la librairie tweetnacl).
  */
-import * as ExpoCrypto from 'expo-crypto';
 import nacl from 'tweetnacl';
 
-// tweetnacl a besoin d'un générateur aléatoire sûr : on lui donne celui d'Expo
-// (fonctionne sur Android, iPhone et navigateur web).
+/**
+ * Source de hasard sûre, sans module natif supplémentaire :
+ *  - navigateur web : crypto.getRandomValues
+ *  - Android / iPhone (Expo Go) : générateur d'UUID du cœur d'Expo
+ *    (SecureRandom sur Android, SecRandom sur iPhone), dont on garde les 15 octets aléatoires.
+ */
+function secureRandomBytes(n: number): Uint8Array {
+  const g: any = globalThis as any;
+  if (g.crypto?.getRandomValues) {
+    const out = new Uint8Array(n);
+    g.crypto.getRandomValues(out);
+    return out;
+  }
+  if (typeof g.expo?.uuidv4 === 'function') {
+    const out: number[] = [];
+    while (out.length < n) {
+      const hex: string = g.expo.uuidv4().replace(/-/g, '');
+      // positions 12 (version "4") et 16 (variante) ne sont pas aléatoires : on les retire
+      const rnd = hex.slice(0, 12) + hex.slice(13, 16) + hex.slice(17);
+      for (let i = 0; i + 1 < rnd.length && out.length < n; i += 2) out.push(parseInt(rnd.slice(i, i + 2), 16));
+    }
+    return new Uint8Array(out);
+  }
+  throw new Error('Aucun générateur aléatoire sûr disponible');
+}
+
 nacl.setPRNG((x: Uint8Array, n: number) => {
-  const bytes = ExpoCrypto.getRandomBytes(n);
+  const bytes = secureRandomBytes(n);
   for (let i = 0; i < n; i++) x[i] = bytes[i];
 });
 

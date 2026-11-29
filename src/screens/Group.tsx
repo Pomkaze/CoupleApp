@@ -1,4 +1,3 @@
-import * as Clipboard from 'expo-clipboard';
 import React, { useState } from 'react';
 import { Platform, Pressable, ScrollView, Share, Text, View } from 'react-native';
 import { WEB_URL } from '../config';
@@ -9,6 +8,21 @@ import { supabase } from '../supabase';
 import { Ctx, Group } from '../types';
 import { useApp } from '../settings';
 import { Button, Card, Header, Input } from '../ui';
+
+/** Copie dans le presse-papiers. Renvoie false si ce n'est pas possible sur cet appareil. */
+async function copyText(text: string): Promise<boolean> {
+  try {
+    if (Platform.OS === 'web') {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+    const Clipboard = require('expo-clipboard'); // chargé seulement ici, au cas où il manquerait
+    await Clipboard.setStringAsync(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 export default function GroupScreen({ ctx, groups, onBack, onChanged, onSwitch, onAddGroup, onLeft }: {
   ctx: Ctx;
@@ -35,19 +49,18 @@ export default function GroupScreen({ ctx, groups, onBack, onChanged, onSwitch, 
   const share = async () => {
     try {
       if (Platform.OS === 'web' && !(navigator as any).share) {
-        await Clipboard.setStringAsync(message);
-        return notify(t('copied'), t('copiedInvite'));
+        if (await copyText(message)) notify(t('copied'), t('copiedInvite'));
+        return;
       }
       await Share.share({ message });
     } catch {
-      await Clipboard.setStringAsync(message);
-      notify(t('copied'), t('copiedInvite'));
+      if (await copyText(message)) notify(t('copied'), t('copiedInvite'));
     }
   };
 
   const copy = async () => {
-    await Clipboard.setStringAsync(link || invite);
-    notify(t('copied'), t('copiedMsg'));
+    if (await copyText(link || invite)) notify(t('copied'), t('copiedMsg'));
+    else share();
   };
 
   const saveNames = async () => {
