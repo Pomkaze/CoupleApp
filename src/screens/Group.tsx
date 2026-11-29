@@ -3,12 +3,12 @@ import React, { useState } from 'react';
 import { Platform, Pressable, ScrollView, Share, Text, View } from 'react-native';
 import { WEB_URL } from '../config';
 import { encrypt, makeInvite } from '../crypto';
-import { ask, notify } from '../dialog';
+import { ask, notify, oops } from '../dialog';
 import { forgetGroupKey } from '../keys';
 import { supabase } from '../supabase';
-import { colors } from '../theme';
 import { Ctx, Group } from '../types';
-import { Button, Card, Header, Input, styles } from '../ui';
+import { useApp } from '../settings';
+import { Button, Card, Header, Input } from '../ui';
 
 export default function GroupScreen({ ctx, groups, onBack, onChanged, onSwitch, onAddGroup, onLeft }: {
   ctx: Ctx;
@@ -19,97 +19,92 @@ export default function GroupScreen({ ctx, groups, onBack, onChanged, onSwitch, 
   onAddGroup: () => void;
   onLeft: () => void;
 }) {
+  const { c: colors, s: styles, t } = useApp();
   const myName = ctx.members.find((m) => m.user_id === ctx.me)?.display_name ?? '';
   const [groupName, setGroupName] = useState(ctx.group.name);
   const [name, setName] = useState(myName);
 
   const invite = makeInvite(ctx.group.invite_code, ctx.key);
   const link = WEB_URL ? `${WEB_URL.replace(/\/$/, '')}/#join=${invite}` : '';
-  const message =
-    `Rejoins notre groupe « ${ctx.group.name} » sur l’app de couple 💞\n\n` +
-    (link ? `Ouvre ce lien : ${link}\n\nOu, dans l’app, colle cette invitation :\n${invite}` : `Dans l’app, colle cette invitation :\n${invite}`) +
-    `\n\n🔒 Garde ce message privé : il contient la clé secrète du groupe.`;
+  const message = [
+    t('shareMsgIntro', { name: ctx.group.name }),
+    link ? t('shareMsgLink', { link, invite }) : t('shareMsgCode', { invite }),
+    t('shareMsgPrivate'),
+  ].join('\n\n');
 
   const share = async () => {
     try {
       if (Platform.OS === 'web' && !(navigator as any).share) {
         await Clipboard.setStringAsync(message);
-        return notify('Copié !', 'L’invitation est copiée. Colle-la dans un message privé.');
+        return notify(t('copied'), t('copiedInvite'));
       }
       await Share.share({ message });
     } catch {
       await Clipboard.setStringAsync(message);
-      notify('Copié !', 'L’invitation est copiée. Colle-la dans un message privé.');
+      notify(t('copied'), t('copiedInvite'));
     }
   };
 
   const copy = async () => {
     await Clipboard.setStringAsync(link || invite);
-    notify('Copié !', 'Colle-la dans un message privé.');
+    notify(t('copied'), t('copiedMsg'));
   };
 
   const saveNames = async () => {
     if (groupName.trim() && groupName.trim() !== ctx.group.name) {
       const { error } = await supabase.from('groups').update({ name_enc: encrypt(ctx.key, groupName.trim()) }).eq('id', ctx.group.id);
-      if (error) return notify('Oups', error.message);
+      if (error) return oops(error.message);
     }
     if (name.trim() && name.trim() !== myName) {
       const { error } = await supabase.from('group_members').update({ name_enc: encrypt(ctx.key, name.trim()) })
         .eq('group_id', ctx.group.id).eq('user_id', ctx.me);
-      if (error) return notify('Oups', error.message);
+      if (error) return oops(error.message);
     }
     onChanged();
-    notify('Enregistré ✓');
+    notify(t('saved'));
   };
 
   const leave = () =>
-    ask('Quitter le groupe ?',
-      ctx.members.length <= 1
-        ? 'Tu es le dernier membre : toutes les données de ce groupe deviendront illisibles pour toujours.'
-        : 'Tu ne verras plus les données de ce groupe. Il faudra une nouvelle invitation pour revenir.',
-      'Quitter', async () => {
+    ask(t('leaveTitle'), ctx.members.length <= 1 ? t('leaveLast') : t('leaveOther'), t('leave'), async () => {
         const { error } = await supabase.from('group_members').delete().eq('group_id', ctx.group.id).eq('user_id', ctx.me);
-        if (error) return notify('Oups', error.message);
+        if (error) return oops(error.message);
         await forgetGroupKey(ctx.group.id);
         onLeft();
       });
 
   return (
     <View style={styles.screen}>
-      <Header title="Groupe" onBack={onBack} />
+      <Header title={t('group')} onBack={onBack} />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Card style={{ gap: 10 }}>
-          <Text style={[styles.text, { fontWeight: '700' }]}>Inviter quelqu’un 💌</Text>
-          <Text style={styles.muted}>
-            Envoie l’invitation à ta ou tes partenaires. Elle contient la clé secrète du groupe : partage-la seulement en privé.
-            N’importe quel membre peut la renvoyer si quelqu’un change de téléphone.
-          </Text>
+          <Text style={styles.bold}>{t('inviteSomeone')}</Text>
+          <Text style={styles.muted}>{t('inviteHelp')}</Text>
           <Text selectable style={[styles.text, { fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace', fontSize: 12, color: colors.primary }]}>
             {link || invite}
           </Text>
           <View style={styles.row}>
-            <Button title="Copier" variant="secondary" onPress={copy} style={{ flex: 1 }} />
-            <Button title="Partager" onPress={share} style={{ flex: 1 }} />
+            <Button title={t('copy')} variant="secondary" onPress={copy} style={{ flex: 1 }} />
+            <Button title={t('share')} onPress={share} style={{ flex: 1 }} />
           </View>
         </Card>
 
         <Card style={{ gap: 8 }}>
-          <Text style={[styles.text, { fontWeight: '700' }]}>Membres ({ctx.members.length})</Text>
+          <Text style={styles.bold}>{t('members', { n: ctx.members.length })}</Text>
           {ctx.members.map((m) => (
-            <Text key={m.user_id} style={styles.text}>• {m.display_name}{m.user_id === ctx.me ? ' (moi)' : ''}</Text>
+            <Text key={m.user_id} style={styles.text}>• {m.display_name}{m.user_id === ctx.me ? ` (${t('me')})` : ''}</Text>
           ))}
         </Card>
 
         <Card style={{ gap: 8 }}>
-          <Text style={styles.label}>Nom du groupe</Text>
+          <Text style={styles.label}>{t('groupName')}</Text>
           <Input value={groupName} onChangeText={setGroupName} />
-          <Text style={styles.label}>Mon prénom</Text>
+          <Text style={styles.label}>{t('myName')}</Text>
           <Input value={name} onChangeText={setName} />
-          <Button title="Enregistrer" onPress={saveNames} />
+          <Button title={t('save')} onPress={saveNames} />
         </Card>
 
         <Card style={{ gap: 8 }}>
-          <Text style={[styles.text, { fontWeight: '700' }]}>Mes groupes</Text>
+          <Text style={styles.bold}>{t('myGroups')}</Text>
           {groups.map((g) => (
             <Pressable key={g.id} onPress={() => onSwitch(g.id)}>
               <Text style={[styles.text, g.id === ctx.group.id && { color: colors.primary, fontWeight: '700' }]}>
@@ -117,10 +112,10 @@ export default function GroupScreen({ ctx, groups, onBack, onChanged, onSwitch, 
               </Text>
             </Pressable>
           ))}
-          <Button title="Créer ou rejoindre un autre groupe" variant="secondary" onPress={onAddGroup} />
+          <Button title={t('addGroup')} variant="secondary" onPress={onAddGroup} />
         </Card>
 
-        <Button title="Quitter ce groupe" variant="danger" onPress={leave} />
+        <Button title={t('leaveGroup')} variant="danger" onPress={leave} />
       </ScrollView>
     </View>
   );

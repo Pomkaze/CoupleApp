@@ -12,11 +12,12 @@ import GroupScreen from './src/screens/Group';
 import Home from './src/screens/Home';
 import ListScreen from './src/screens/ListScreen';
 import Onboarding from './src/screens/Onboarding';
+import Settings from './src/screens/Settings';
 import Sizes from './src/screens/Sizes';
+import Todo from './src/screens/Todo';
 import { supabase } from './src/supabase';
-import { colors } from './src/theme';
+import { SettingsProvider, useApp } from './src/settings';
 import { Ctx, Group, Member, ScreenName } from './src/types';
-import { styles } from './src/ui';
 
 /** Sur la version web, un lien d'invitation ressemble à  https://…/#join=CODE.CLE */
 function readInviteFromUrl(): string | undefined {
@@ -32,15 +33,26 @@ type Loaded = { group: Group; key: Uint8Array };
 export default function App() {
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'bottom']}>
-        <StatusBar style="dark" />
-        {isConfigured ? <Main /> : <NotConfigured />}
-      </SafeAreaView>
+      <SettingsProvider>
+        <Shell />
+      </SettingsProvider>
     </SafeAreaProvider>
   );
 }
 
+/** Le cadre de l'app : couleurs du thème (jour / nuit) et barre d'état. */
+function Shell() {
+  const { c } = useApp();
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top', 'bottom']}>
+      <StatusBar style={c.dark ? 'light' : 'dark'} />
+      {isConfigured ? <Main /> : <NotConfigured />}
+    </SafeAreaView>
+  );
+}
+
 function Main() {
+  const { c: colors, s: styles, t } = useApp();
   const [me, setMe] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [groups, setGroups] = useState<Loaded[] | null>(null);
@@ -126,9 +138,9 @@ function Main() {
   if (error) {
     return (
       <View style={[styles.screen, styles.content, { justifyContent: 'center' }]}>
-        <Text style={styles.title}>Connexion impossible</Text>
+        <Text style={styles.title}>{t('connectFail')}</Text>
         <Text style={styles.text}>{error}</Text>
-        <Text style={styles.muted}>Vérifie ta connexion Internet, et que la connexion anonyme est activée dans Supabase (voir le README).</Text>
+        <Text style={styles.muted}>{t('connectFailHelp')}</Text>
       </View>
     );
   }
@@ -160,12 +172,12 @@ function Main() {
     case 'calendar': return <Calendar ctx={ctx} onBack={back} />;
     case 'gifts': return <Gifts ctx={ctx} onBack={back} />;
     case 'sizes': return <Sizes ctx={ctx} onBack={back} />;
-    case 'todo':
-      return <ListScreen ctx={ctx} kind="todo" title="To-do" placeholder="Nouvelle tâche…" emptyText="Rien à faire, profitez ! 😌" onBack={back} />;
+    case 'todo': return <Todo ctx={ctx} onBack={back} />;
+    case 'settings': return <Settings onBack={back} />;
     case 'shopping':
-      return <ListScreen ctx={ctx} kind="shopping" title="Courses" placeholder="Ajouter un article…" emptyText="La liste de courses est vide." onBack={back} />;
+      return <ListScreen ctx={ctx} kind="shopping" title={t('shopping')} placeholder={t('addArticle')} emptyText={t('shoppingEmpty')} onBack={back} />;
     case 'date_idea':
-      return <ListScreen ctx={ctx} kind="date_idea" title="Idées de date" placeholder="Ex : Pique-nique au bord du lac" emptyText="Ajoutez vos idées de sorties en amoureux 💕" onBack={back} />;
+      return <ListScreen ctx={ctx} kind="date_idea" title={t('dateIdeas')} placeholder={t('dateIdeaPh')} emptyText={t('dateIdeasEmpty')} onBack={back} />;
     case 'group':
       return (
         <GroupScreen ctx={ctx} groups={groups.map((g) => g.group)} onBack={back}
@@ -180,16 +192,11 @@ function Main() {
 }
 
 function NotConfigured() {
+  const { s: styles, t } = useApp();
   return (
     <ScrollView style={styles.screen} contentContainerStyle={[styles.content, { paddingTop: 40 }]}>
-      <Text style={styles.title}>Presque prêt ! 🛠️</Text>
-      <Text style={styles.text}>
-        L’application n’est pas encore reliée à ta base de données Supabase.
-      </Text>
-      <Text style={styles.text}>
-        Ouvre le fichier src/config.ts et remplace SUPABASE_URL et SUPABASE_ANON_KEY par les valeurs de ton projet Supabase
-        (Project Settings → API). Le README explique tout, étape par étape.
-      </Text>
+      <Text style={styles.title}>{t('notReady')}</Text>
+      <Text style={styles.text}>{t('notReadyText')}</Text>
     </ScrollView>
   );
 }

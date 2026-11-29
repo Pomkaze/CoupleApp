@@ -6,11 +6,12 @@ Une application pour centraliser la vie à deux… ou à plus (couples, trouples
 |---|---|
 | 💶 **Dépenses** | Comme Tricount : qui a payé quoi, et qui doit combien à qui |
 | 🍷 **Idées de date** | Vos envies de sorties, à cocher une fois faites |
-| ✅ **To-do** | Les tâches à partager |
+| ✅ **To-do** | Les tâches à partager, avec date limite et tags (#administratif…) |
 | 📅 **Calendrier** | Les événements à venir |
 | 🛒 **Courses** | La liste de courses commune |
-| 🎁 **Idées cadeaux** | Avec un mode « surprise » caché à la personne concernée |
+| 🎁 **Idées cadeaux** | Avec prix, lien, détails, et un mode « surprise » caché à la personne concernée |
 | 👕 **Tailles** | Les tailles de chacun (haut, bas, chaussures…) |
+| ⚙️ **Réglages** | Français / English, thème jour ☀️ / nuit 🌙 (auto selon l'heure) |
 
 ## 🔒 Vie privée : chiffrement de bout en bout
 
@@ -108,6 +109,9 @@ Pour essayer la **version web** (celle qui servira pour l'iPhone), appuie sur la
 ```
 App.tsx              démarrage, connexion, choix du groupe, navigation
 src/config.ts        ⚙️ adresse et clé Supabase
+src/i18n.ts          🌍 toutes les phrases, en français et en anglais
+src/theme.ts         🎨 couleurs jour / nuit
+src/settings.tsx     langue et thème choisis
 src/crypto.ts        🔒 chiffrement et invitations
 src/useItems.ts      lecture / écriture des données + synchro en direct
 src/screens/         un fichier par écran

@@ -1,4 +1,10 @@
 import { Alert, Platform } from 'react-native';
+import { Lang, translate } from './i18n';
+
+let lang: Lang = 'fr';
+export function setDialogLang(l: Lang) {
+  lang = l;
+}
 
 /** Affiche un message (fonctionne aussi dans le navigateur web). */
 export function notify(title: string, message?: string) {
@@ -13,11 +19,20 @@ export function ask(title: string, message: string, yesLabel: string, onYes: () 
     return;
   }
   Alert.alert(title, message, [
-    { text: 'Annuler', style: 'cancel' },
+    { text: translate(lang, 'cancel'), style: 'cancel' },
     { text: yesLabel, style: 'destructive', onPress: onYes },
   ]);
 }
 
-export function confirmDelete(onYes: () => void, what = 'cet élément') {
-  ask('Supprimer ?', `Veux-tu vraiment supprimer ${what} ?`, 'Supprimer', onYes);
+export function confirmDelete(onYes: () => void, what?: string) {
+  ask(
+    translate(lang, 'deleteTitle'),
+    translate(lang, 'deleteMsg', { what: what ?? translate(lang, 'thisItem') }),
+    translate(lang, 'delete'),
+    onYes,
+  );
+}
+
+export function oops(message: string) {
+  notify(translate(lang, 'oops'), message);
 }

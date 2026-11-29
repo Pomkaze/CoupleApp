@@ -32,4 +32,5 @@ export type ScreenName =
   | 'calendar'
   | 'gifts'
   | 'sizes'
-  | 'group';
+  | 'group'
+  | 'settings';

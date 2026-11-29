@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { decrypt, encrypt } from './crypto';
-import { notify } from './dialog';
+import { oops } from './dialog';
 import { supabase } from './supabase';
 import { Ctx, Item, ItemKind } from './types';
 
@@ -49,7 +49,7 @@ export function useItems(ctx: Ctx, kind: ItemKind) {
   const add = async (title: string, data: Record<string, any> = {}) => {
     const payload = encrypt(key, { title, data });
     const { error } = await supabase.from('items').insert({ group_id: groupId, kind, payload });
-    if (error) notify('Oups', error.message);
+    if (error) oops(error.message);
     else reload();
   };
 
@@ -61,20 +61,20 @@ export function useItems(ctx: Ctx, kind: ItemKind) {
       row.payload = encrypt(key, { title: next.title, data: next.data });
     }
     const { error } = await supabase.from('items').update(row).eq('id', item.id);
-    if (error) notify('Oups', error.message);
+    if (error) oops(error.message);
   };
 
   const remove = async (id: string) => {
     setItems((prev) => prev.filter((i) => i.id !== id));
     const { error } = await supabase.from('items').delete().eq('id', id);
-    if (error) notify('Oups', error.message);
+    if (error) oops(error.message);
   };
 
   return { items, loading, reload, add, update, remove };
 }
 
 /** Prénom d'un membre à partir de son identifiant. */
-export function memberName(ctx: Ctx, userId?: string | null) {
+export function memberName(ctx: Ctx, userId?: string | null, formerLabel = '?') {
   if (!userId) return '?';
-  return ctx.members.find((m) => m.user_id === userId)?.display_name ?? 'Ancien membre';
+  return ctx.members.find((m) => m.user_id === userId)?.display_name ?? formerLabel;
 }
