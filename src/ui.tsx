@@ -1,5 +1,6 @@
 import React from 'react';
-import { Pressable, Text, TextInput, TextInputProps, View, ViewStyle } from 'react-native';
+import { Platform, Pressable, Text, TextInput, TextInputProps, View, ViewStyle } from 'react-native';
+import { notify } from './dialog';
 import { useApp } from './settings';
 
 export function Button({ title, onPress, variant = 'primary', disabled, style }: {
@@ -88,5 +89,30 @@ export function Chips<T extends string>({ options, selected, onToggle }: {
         );
       })}
     </View>
+  );
+}
+
+/** Bouton "📋 Coller" à côté d'une case : colle ce qui a été copié (ex : un lien Google Maps). */
+export function PasteButton({ onPaste }: { onPaste: (text: string) => void }) {
+  const { c, t } = useApp();
+  const paste = async () => {
+    try {
+      let text = '';
+      if (Platform.OS === 'web') text = await (navigator as any).clipboard.readText();
+      else text = await require('expo-clipboard').getStringAsync();
+      if (text && text.trim()) onPaste(text.trim());
+      else notify(t('pasteEmpty'));
+    } catch {
+      notify(t('pasteFail'));
+    }
+  };
+  return (
+    <Pressable onPress={paste} hitSlop={4}
+      style={({ pressed }) => ({
+        height: 48, paddingHorizontal: 12, borderRadius: 12, justifyContent: 'center',
+        backgroundColor: c.primaryLight, opacity: pressed ? 0.7 : 1,
+      })}>
+      <Text style={{ color: c.primary, fontWeight: '600', fontSize: 15 }}>📋 {t('paste')}</Text>
+    </Pressable>
   );
 }

@@ -4,7 +4,7 @@ import { confirmDelete, notify } from '../dialog';
 import { money } from '../i18n';
 import { useApp } from '../settings';
 import { Ctx, Item } from '../types';
-import { Button, Card, Chips, DeleteX, Empty, Header, Input } from '../ui';
+import { Button, Card, Chips, DeleteX, Empty, Header, Input, PasteButton } from '../ui';
 import { memberName, useItems } from '../useItems';
 
 /** Ajoute "https://" si on a juste écrit "amazon.fr/…" */
@@ -60,7 +60,10 @@ function GiftForm({ ctx, initial, onSave, onCancel }: {
       <Text style={s.label}>{t('priceLabel')}</Text>
       <Input value={price} onChangeText={setPrice} placeholder={t('pricePh')} keyboardType="decimal-pad" />
       <Text style={s.label}>{t('linkLabel')}</Text>
-      <Input value={link} onChangeText={setLink} placeholder={t('linkPh')} autoCapitalize="none" autoCorrect={false} keyboardType="url" />
+      <View style={s.row}>
+        <Input style={{ flex: 1, minWidth: 0 }} value={link} onChangeText={setLink} placeholder={t('linkPh')} autoCapitalize="none" autoCorrect={false} keyboardType="url" />
+        <PasteButton onPaste={setLink} />
+      </View>
       <Text style={s.label}>{t('noteLabel')}</Text>
       <Input value={note} onChangeText={setNote} placeholder={t('notePh')} multiline />
       <Text style={s.label}>{t('forWhomWord')}</Text>

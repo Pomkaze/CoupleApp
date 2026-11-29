@@ -5,7 +5,7 @@ import { confirmDelete, notify } from '../dialog';
 import { DatePicker, TimePicker } from '../pickers';
 import { useApp } from '../settings';
 import { Ctx, Item } from '../types';
-import { Button, Card, Chips, DeleteX, Empty, Header, Input } from '../ui';
+import { Button, Card, Chips, DeleteX, Empty, Header, Input, PasteButton } from '../ui';
 import { useItems } from '../useItems';
 import { upcomingBirthdays } from './Contacts';
 
@@ -128,7 +128,10 @@ export function EventForm({ initial, draft, onSave, onCancel }: {
       )}
 
       <Text style={s.label}>{t('location')}</Text>
-      <Input value={place} onChangeText={setPlace} placeholder={t('locationPh')} autoCorrect={false} />
+      <View style={s.row}>
+        <Input style={{ flex: 1, minWidth: 0 }} value={place} onChangeText={setPlace} placeholder={t('locationPh')} autoCorrect={false} />
+        <PasteButton onPaste={setPlace} />
+      </View>
 
       <View style={[s.row, { marginTop: 6 }]}>
         <Button title={t('cancel')} variant="secondary" onPress={onCancel} style={{ flex: 1 }} />

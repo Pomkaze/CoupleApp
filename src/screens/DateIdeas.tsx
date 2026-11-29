@@ -9,7 +9,7 @@ import { confirmDelete, notify } from '../dialog';
 import { TKey } from '../i18n';
 import { useApp } from '../settings';
 import { Ctx, Item } from '../types';
-import { Button, Card, Empty, Header, Input } from '../ui';
+import { Button, Card, Empty, Header, Input, PasteButton } from '../ui';
 import { useItems } from '../useItems';
 import { EventForm, openPlace } from './Calendar';
 
@@ -265,12 +265,16 @@ function IdeaForm({ initial, cats, addCat, onSave, onCancel }: {
       <Text style={s.label}>{t('diDetails')}</Text>
       <Input value={details} onChangeText={setDetails} placeholder={t('diDetailsPh')} multiline style={{ minHeight: 70, textAlignVertical: 'top' }} />
       <Text style={s.label}>{t('diPlace')}</Text>
-      <Input value={place} onChangeText={setPlace} placeholder={t('diPlacePh')} autoCorrect={false} />
+      <View style={s.row}>
+        <Input style={{ flex: 1, minWidth: 0 }} value={place} onChangeText={setPlace} placeholder={t('diPlacePh')} autoCorrect={false} />
+        <PasteButton onPaste={setPlace} />
+      </View>
       <Text style={s.label}>{t('diLinks')}</Text>
       {links.map((l, i) => (
         <View key={i} style={s.row}>
           <Input value={l} onChangeText={(v) => setLinks(links.map((x, j) => (j === i ? v : x)))} placeholder={t('diLinkPh')}
             autoCapitalize="none" autoCorrect={false} keyboardType="url" style={{ flex: 1, minWidth: 0, fontSize: 15 }} />
+          <PasteButton onPaste={(v) => setLinks(links.map((x, j) => (j === i ? v : x)))} />
           {links.length > 1 && (
             <Pressable onPress={() => setLinks(links.filter((_, j) => j !== i))} hitSlop={10}>
               <Text style={{ fontSize: 18, color: c.muted }}>✕</Text>
