@@ -296,12 +296,12 @@ function IdeaForm({ initial, cats, addCat, onSave, onCancel }: {
 
 // ─────────────────────────── fiche détaillée ───────────────────────────
 
-function IdeaDetail({ ctx, idea, cat, onEdit, onDeleted, update, remove }: {
+function IdeaDetail({ ctx, idea, cat, onEdit, onClose, update, remove }: {
   ctx: Ctx;
   idea: Item;
   cat?: Cat;
   onEdit: () => void;
-  onDeleted: () => void;
+  onClose: () => void; // retour à la liste
   update: (item: Item, changes: Partial<Pick<Item, 'title' | 'data' | 'done'>>) => Promise<void>;
   remove: (id: string) => Promise<void>;
 }) {
@@ -310,6 +310,7 @@ function IdeaDetail({ ctx, idea, cat, onEdit, onDeleted, update, remove }: {
   const d = idea.data;
   const [planning, setPlanning] = useState(false);
   const [memory, setMemory] = useState<string>(d.memory ?? '');
+  const [rating, setRating] = useState<number>(d.rating ?? 0);
   const budgetLabel = d.budget ? '€'.repeat(d.budget) : '';
   const durLabel = d.duration ? t(DURATIONS.find((x) => x.value === d.duration)?.key ?? 'diDurNone') : '';
 
@@ -353,25 +354,31 @@ function IdeaDetail({ ctx, idea, cat, onEdit, onDeleted, update, remove }: {
         <Button title={t('diPlan')} onPress={() => setPlanning(true)} />
       )}
 
-      <Button title={idea.done ? t('diMarkTodo') : t('diMarkDone')} variant="secondary"
-        onPress={() => update(idea, { done: !idea.done, data: { ...d, doneAt: idea.done ? undefined : todayIso() } })} />
+      {!idea.done && (
+        <Button title={t('diMarkDone')} variant="secondary"
+          onPress={() => update(idea, { done: true, data: { ...d, doneAt: todayIso() } })} />
+      )}
 
       {idea.done && (
-        <Card style={{ gap: 10 }}>
+        <Card style={{ gap: 10, borderColor: c.primary, borderWidth: 2 }}>
+          <Text style={[s.bold, { fontSize: 18, color: c.primary }]}>{t('diHowWasIt')}</Text>
           <Text style={s.label}>{t('diRating')}</Text>
-          <Stars value={d.rating ?? 0} onRate={(n) => update(idea, { data: { ...d, rating: n } })} size={32} />
+          <Stars value={rating} onRate={setRating} size={34} />
           <Text style={s.label}>{t('diMemory')}</Text>
           <Input value={memory} onChangeText={setMemory} placeholder={t('diMemoryPh')} multiline style={{ minHeight: 70, textAlignVertical: 'top' }} />
-          {memory.trim() !== (d.memory ?? '') && (
-            <Button title={t('diSaveMemory')} onPress={() => update(idea, { data: { ...d, memory: memory.trim() } })} />
-          )}
+          <Button title={t('diValidate')} style={{ marginTop: 4 }}
+            onPress={async () => { await update(idea, { data: { ...d, rating, memory: memory.trim() } }); onClose(); }} />
+          <Pressable hitSlop={8} style={{ alignItems: 'center', paddingVertical: 4 }}
+            onPress={() => update(idea, { done: false, data: { ...d, doneAt: undefined } })}>
+            <Text style={{ color: c.muted, fontSize: 14 }}>{t('diMarkTodo')}</Text>
+          </Pressable>
         </Card>
       )}
 
       <View style={[s.row, { marginTop: 8 }]}>
         <Button title={t('edit')} variant="secondary" onPress={onEdit} style={{ flex: 1 }} />
         <Button title={t('delete')} variant="danger" style={{ flex: 1 }}
-          onPress={() => confirmDelete(async () => { await remove(idea.id); onDeleted(); }, `« ${idea.title} »`)} />
+          onPress={() => confirmDelete(async () => { await remove(idea.id); onClose(); }, `« ${idea.title} »`)} />
       </View>
     </View>
   );
@@ -463,7 +470,7 @@ export default function DateIdeas({ ctx, onBack }: { ctx: Ctx; onBack: () => voi
         <Header title={t('dateIdeas')} onBack={() => setView({ k: 'list' })} />
         <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
           <IdeaDetail key={current.id} ctx={ctx} idea={current} cat={catOf(current)} update={update} remove={remove}
-            onEdit={() => setView({ k: 'form', id: current.id })} onDeleted={() => setView({ k: 'list' })} />
+            onEdit={() => setView({ k: 'form', id: current.id })} onClose={() => setView({ k: 'list' })} />
         </ScrollView>
       </View>
     );

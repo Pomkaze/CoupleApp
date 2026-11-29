@@ -335,6 +335,8 @@ const fr = {
   paste: 'Coller',
   pasteEmpty: 'Rien à coller : copie d’abord un lien.',
   pasteFail: 'Impossible de lire le presse-papier. Appuie longuement dans la case, puis « Coller ».',
+  diHowWasIt: 'Comment c’était ? 💕',
+  diValidate: '✓ Valider et revenir à la liste',
 };
 
 export type TKey = keyof typeof fr;
@@ -654,6 +656,8 @@ const en: Record<TKey, string> = {
   paste: 'Paste',
   pasteEmpty: 'Nothing to paste: copy a link first.',
   pasteFail: 'Cannot read the clipboard. Long-press in the field, then “Paste”.',
+  diHowWasIt: 'How was it? 💕',
+  diValidate: '✓ Save and back to the list',
 };
 
 const dict: Record<Lang, Record<TKey, string>> = { fr, en };
