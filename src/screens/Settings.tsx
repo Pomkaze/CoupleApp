@@ -21,7 +21,7 @@ export default function Settings({ onBack }: { onBack?: () => void }) {
         <Card style={{ gap: 10 }}>
           <Text style={s.bold}>{t('language')}</Text>
           <Chips<Lang>
-            options={[{ value: 'fr', label: '🇫🇷 Français' }, { value: 'en', label: '🇬🇧 English' }]}
+            options={[{ value: 'fr', label: '🇫🇷 Français' }, { value: 'en', label: '🇬🇧 English' }, { value: 'de', label: '🇩🇪 Deutsch' }]}
             selected={[lang]} onToggle={setLang} />
         </Card>
         <Card style={{ gap: 10 }}>

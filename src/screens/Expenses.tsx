@@ -51,7 +51,7 @@ function ExpenseForm({ ctx, initial, onSave, onCancel }: {
   const d = initial?.data ?? {};
   const options = ctx.members.map((m) => ({ value: m.user_id, label: m.display_name }));
   const [title, setTitle] = useState(initial?.title ?? '');
-  const [amount, setAmount] = useState(d.amount != null ? Number(d.amount).toFixed(2).replace('.', lang === 'fr' ? ',' : '.') : '');
+  const [amount, setAmount] = useState(d.amount != null ? Number(d.amount).toFixed(2).replace('.', lang === 'en' ? '.' : ',') : '');
   const [paidBy, setPaidBy] = useState<string>(d.paid_by ?? ctx.me);
   const [split, setSplit] = useState<string[]>(d.split ?? ctx.members.map((m) => m.user_id));
 
