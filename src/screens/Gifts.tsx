@@ -29,7 +29,7 @@ function GiftForm({ ctx, initial, onSave, onCancel }: {
   ];
   const d = initial?.data ?? {};
   const [title, setTitle] = useState(initial?.title ?? '');
-  const [price, setPrice] = useState(d.price != null ? String(d.price).replace('.', lang === 'fr' ? ',' : '.') : '');
+  const [price, setPrice] = useState(d.price != null ? String(d.price).replace('.', lang === 'en' ? '.' : ',') : '');
   const [link, setLink] = useState(d.link ?? '');
   const [note, setNote] = useState(d.note ?? '');
   const [forWho, setForWho] = useState<string>(d.for ?? others[0]?.user_id ?? 'other');

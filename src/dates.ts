@@ -3,11 +3,14 @@ import { Lang } from './i18n';
 const DAYS = {
   fr: ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'],
   en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+  de: ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'],
 };
 const MONTHS = {
   fr: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'],
   en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+  de: ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'],
 };
+const SHORT_MONTHS_DE = ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sept.', 'Okt.', 'Nov.', 'Dez.'];
 
 /** "25/12/2026" -> "2026-12-25" (ou null si la date n'existe pas). */
 export function parseDate(text: string): string | null {
@@ -31,19 +34,23 @@ export function todayIso() {
   return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
 }
 
-/** "samedi 25 décembre 2026" / "Saturday, December 25, 2026" */
+/** "samedi 25 décembre 2026" / "Saturday, December 25, 2026" / "Samstag, 25. Dezember 2026" */
 export function longDate(iso: string, lang: Lang) {
   const [y, m, d] = iso.split('-').map(Number);
   const day = DAYS[lang][new Date(y, m - 1, d).getDay()];
-  return lang === 'fr' ? `${day} ${d} ${MONTHS.fr[m - 1]} ${y}` : `${day}, ${MONTHS.en[m - 1]} ${d}, ${y}`;
+  if (lang === 'fr') return `${day} ${d} ${MONTHS.fr[m - 1]} ${y}`;
+  if (lang === 'de') return `${day}, ${d}. ${MONTHS.de[m - 1]} ${y}`;
+  return `${day}, ${MONTHS.en[m - 1]} ${d}, ${y}`;
 }
 
-/** "25 déc." / "Dec 25" */
+/** "25 déc." / "Dec 25" / "25. Dez." */
 export function shortDate(iso: string, lang: Lang) {
   const [y, m, d] = iso.split('-').map(Number);
   const mon = MONTHS[lang][m - 1].slice(0, 3);
   const sameYear = y === new Date().getFullYear();
-  return lang === 'fr' ? `${d} ${mon}.${sameYear ? '' : ` ${y}`}` : `${mon[0].toUpperCase()}${mon.slice(1)} ${d}${sameYear ? '' : `, ${y}`}`;
+  if (lang === 'fr') return `${d} ${mon}.${sameYear ? '' : ` ${y}`}`;
+  if (lang === 'de') return `${d}. ${SHORT_MONTHS_DE[m - 1]}${sameYear ? '' : ` ${y}`}`;
+  return `${mon[0].toUpperCase()}${mon.slice(1)} ${d}${sameYear ? '' : `, ${y}`}`;
 }
 
 export function monthName(m: number, lang: Lang) {
@@ -52,7 +59,9 @@ export function monthName(m: number, lang: Lang) {
 
 /** Initiales des jours, en commençant par lundi. */
 export function weekDayInitials(lang: Lang) {
-  return lang === 'fr' ? ['L', 'M', 'M', 'J', 'V', 'S', 'D'] : ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+  if (lang === 'fr') return ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+  if (lang === 'de') return ['M', 'D', 'M', 'D', 'F', 'S', 'S'];
+  return ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 }
 
 export function isoOf(y: number, m: number, d: number) {

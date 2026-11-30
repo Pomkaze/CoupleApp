@@ -31,7 +31,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     AsyncStorage.multiGet(['lang', 'themeMode', 'notifOn']).then((pairs) => {
       const l = pairs[0][1], m = pairs[1][1];
       setNotifState(pairs[2][1] === '1');
-      if (l === 'fr' || l === 'en') setLangState(l);
+      if (l === 'fr' || l === 'en' || l === 'de') setLangState(l);
       if (m === 'auto' || m === 'light' || m === 'dark') setModeState(m);
     });
     // en mode auto, on vérifie l'heure chaque minute
