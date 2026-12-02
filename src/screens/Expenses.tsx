@@ -4,6 +4,7 @@ import { confirmDelete, notify } from '../dialog';
 import { Ctx, Item } from '../types';
 import { money } from '../i18n';
 import { useApp } from '../settings';
+import { IconText } from '../icons';
 import { Button, Card, Chips, DeleteX, Empty, Header, Input } from '../ui';
 import { memberName, useItems } from '../useItems';
 
@@ -140,7 +141,7 @@ export default function Expenses({ ctx, onBack }: { ctx: Ctx; onBack?: () => voi
               <Card style={{ paddingVertical: 10 }}>
                 <View style={styles.row}>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.text}>{e.data.refund ? '↩️ ' : ''}{e.title}</Text>
+                    {e.data.refund ? <IconText icon="refund" style={styles.text}>{e.title}</IconText> : <Text style={styles.text}>{e.title}</Text>}
                     <Text style={styles.muted}>
                       {t('paidByFor', { payer: name(e.data.paid_by), who: (e.data.split ?? []).map((u: string) => name(u)).join(', ') })}
                     </Text>

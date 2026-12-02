@@ -20,6 +20,7 @@ import Sizes from './src/screens/Sizes';
 import Todo from './src/screens/Todo';
 import { supabase } from './src/supabase';
 import { TKey } from './src/i18n';
+import { IconName } from './src/icons';
 import { SettingsProvider, useApp } from './src/settings';
 import { Ctx, Group, Member, ScreenName } from './src/types';
 import { Tab, TabBar } from './src/tabs';
@@ -230,17 +231,17 @@ function Main() {
 }
 
 const LISTS: ScreenName[] = ['todo', 'shopping', 'date_idea', 'gifts'];
-const LIST_TILES: { screen: ScreenName; emoji: string; label: TKey }[] = [
-  { screen: 'todo', emoji: '✅', label: 'todo' },
-  { screen: 'shopping', emoji: '🛒', label: 'shopping' },
-  { screen: 'date_idea', emoji: '🍷', label: 'dateIdeas' },
-  { screen: 'gifts', emoji: '🎁', label: 'gifts' },
+const LIST_TILES: { screen: ScreenName; icon: IconName; label: TKey }[] = [
+  { screen: 'todo', icon: 'todo', label: 'todo' },
+  { screen: 'shopping', icon: 'shopping', label: 'shopping' },
+  { screen: 'date_idea', icon: 'dateIdeas', label: 'dateIdeas' },
+  { screen: 'gifts', icon: 'gifts', label: 'gifts' },
 ];
-const MORE_TILES: { screen: ScreenName; emoji: string; label: TKey }[] = [
-  { screen: 'contacts', emoji: '📇', label: 'contacts' },
-  { screen: 'sizes', emoji: '👕', label: 'sizes' },
-  { screen: 'group', emoji: '👥', label: 'group' },
-  { screen: 'settings', emoji: '⚙️', label: 'settings' },
+const MORE_TILES: { screen: ScreenName; icon: IconName; label: TKey }[] = [
+  { screen: 'contacts', icon: 'contacts', label: 'contacts' },
+  { screen: 'sizes', icon: 'sizes', label: 'sizes' },
+  { screen: 'group', icon: 'group', label: 'group' },
+  { screen: 'settings', icon: 'settings', label: 'settings' },
 ];
 
 /** Reprogramme les rappels du téléphone dès que les événements, tâches ou contacts changent. */

@@ -32,6 +32,7 @@ Run lint and typecheck before declaring any task done.
 - Everything stored in Supabase must be encrypted client-side with the group key (`src/crypto.ts`). Never send plaintext titles, names or details to the server.
 - Must work on web too (iPhone users get the web version): use `src/dialog.ts` instead of `Alert` with buttons.
 - Every popup (message, confirmation, delete, picker) must look like the rest of the app: draw it with the app's own components and the theme colours from `useApp()`, never the native `Alert` / `window.alert` / `window.confirm` look. Messages and confirmations go through `src/dialog.ts` (`notify`, `ask`, `confirmDelete`), rendered by `src/DialogHost.tsx`, so a change to the app's look automatically applies to every popup.
+- Icons: use `src/icons.tsx` (`Icon`, `IconBadge`, `IconText`, `TabIcon`), never emojis as UI icons and never hard-coded icon colours: icons take their colours from the theme so a theme change restyles every icon. Emojis chosen by users (e.g. date idea categories) stay emojis.
 
 ## Building with EAS
 

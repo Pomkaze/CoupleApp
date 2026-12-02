@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { ask, confirmDelete } from '../dialog';
 import { useApp } from '../settings';
+import { IconText } from '../icons';
 import { Ctx, Item } from '../types';
 import { Button, Card, Chips, DeleteX, Empty, Header, Input } from '../ui';
 import { useItems } from '../useItems';
@@ -32,7 +33,7 @@ export default function Shopping({ ctx, onBack }: { ctx: Ctx; onBack: () => void
   const currentList = sortedLists.find((l) => l.id === current);
   const remaining = (id: string) => articles.items.filter((i) => listOf(i) === id && !i.done).length;
   const listOptions = [
-    ...(mainHidden ? [] : [{ value: MAIN, label: mainItem ? mainItem.title : `🛒 ${t('mainList')}` }]),
+    ...(mainHidden ? [] : [{ value: MAIN, label: mainItem ? mainItem.title : t('mainList') }]),
     ...sortedLists.map((l) => ({ value: l.id, label: l.title })),
   ];
   // si la liste affichée n'existe plus (supprimée), on bascule sur la première disponible
@@ -85,7 +86,7 @@ export default function Shopping({ ctx, onBack }: { ctx: Ctx; onBack: () => void
   /** Supprime tous les articles de la liste affichée, mais garde la liste. */
   const emptyList = () => {
     ask(t('emptyListTitle'), t('emptyListMsg', { n: inList.length, name: currentName }), t('emptyListYes'),
-      () => inList.forEach((i) => articles.remove(i.id)), '🧹');
+      () => inList.forEach((i) => articles.remove(i.id)), 'broom');
   };
 
   const createList = async () => {
@@ -153,10 +154,10 @@ export default function Shopping({ ctx, onBack }: { ctx: Ctx; onBack: () => void
         {listOptions.length > 0 && !listForm && (
           <View style={[s.row, { justifyContent: 'flex-end', gap: 16 }]}>
             <Pressable onPress={() => { setListForm('rename'); setListName(currentName); }}>
-              <Text style={{ color: c.primary, fontWeight: '600' }}>✏️ {t('renameList')}</Text>
+              <IconText icon="edit" style={{ color: c.primary, fontWeight: '600' }}>{t('renameList')}</IconText>
             </Pressable>
             <Pressable onPress={deleteList}>
-              <Text style={{ color: c.red, fontWeight: '600' }}>🗑️ {t('deleteList')}</Text>
+              <IconText icon="trash" color={c.red} style={{ color: c.red, fontWeight: '600' }}>{t('deleteList')}</IconText>
             </Pressable>
           </View>
         )}
@@ -209,10 +210,10 @@ export default function Shopping({ ctx, onBack }: { ctx: Ctx; onBack: () => void
         {inList.length > 0 && (
           <View style={{ gap: 10, marginTop: 6 }}>
             {checked.length > 0 && checked.length < inList.length && (
-              <Button title={t('clearChecked', { n: checked.length })} variant="secondary"
+              <Button icon="check" title={t('clearChecked', { n: checked.length })} variant="secondary"
                 onPress={() => confirmDelete(() => checked.forEach((i) => articles.remove(i.id)), t('checkedItems'))} />
             )}
-            <Button title={`🧹 ${t('emptyListBig', { n: inList.length })}`} onPress={emptyList} />
+            <Button icon="broom" title={t('emptyListBig', { n: inList.length })} onPress={emptyList} />
           </View>
         )}
       </ScrollView>

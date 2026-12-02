@@ -8,6 +8,7 @@ import { longDate, shortDate, todayIso } from '../dates';
 import { confirmDelete, notify } from '../dialog';
 import { TKey } from '../i18n';
 import { useApp } from '../settings';
+import { Icon, IconText } from '../icons';
 import { Ctx, Item } from '../types';
 import { Button, Card, Empty, Header, Input, PasteButton } from '../ui';
 import { useItems } from '../useItems';
@@ -109,7 +110,7 @@ function MenuItem({ label, on, onPress, accent }: { label: string; on?: boolean;
         backgroundColor: on ? c.primaryLight : pressed ? c.bg : 'transparent',
       })}>
       <Text style={{ fontSize: 15, color: on || accent ? c.primary : c.text, fontWeight: on || accent ? '600' : '400' }}>{label}</Text>
-      {on && <Text style={{ color: c.primary, fontWeight: '700' }}>✓</Text>}
+      {on && <Icon name="check" size={20} />}
     </Pressable>
   );
 }
@@ -217,7 +218,7 @@ function IdeaForm({ initial, cats, addCat, onSave, onCancel }: {
       {open === 'cat' && (
         <Menu>
           {cats.length > 5 && (
-            <Input value={search} onChangeText={setSearch} placeholder={`🔍 ${t('diSearchCat')}`}
+            <Input value={search} onChangeText={setSearch} placeholder={t('diSearchCat')}
               style={{ margin: 4, marginBottom: 6, backgroundColor: c.bg, borderWidth: 0, paddingVertical: 9, fontSize: 15 }} />
           )}
           <ScrollView style={{ maxHeight: 300 }} nestedScrollEnabled keyboardShouldPersistTaps="handled">
@@ -277,7 +278,7 @@ function IdeaForm({ initial, cats, addCat, onSave, onCancel }: {
           <PasteButton onPaste={(v) => setLinks(links.map((x, j) => (j === i ? v : x)))} />
           {links.length > 1 && (
             <Pressable onPress={() => setLinks(links.filter((_, j) => j !== i))} hitSlop={10}>
-              <Text style={{ fontSize: 18, color: c.muted }}>✕</Text>
+              <Icon name="close" size={20} color={c.muted} />
             </Pressable>
           )}
         </View>
@@ -331,16 +332,16 @@ function IdeaDetail({ ctx, idea, cat, onEdit, onClose, update, remove }: {
         {!!d.details && <Text style={s.text}>{d.details}</Text>}
         {!!d.place && (
           <Pressable onPress={() => openPlace(d.place)} hitSlop={6}>
-            <Text style={s.link}>📍 {d.place}</Text>
+            <IconText icon="location" style={s.link}>{d.place}</IconText>
           </Pressable>
         )}
         {(d.links ?? []).map((l: string, i: number) => (
           <Pressable key={i} onPress={() => Linking.openURL(l)} hitSlop={6}>
-            <Text style={s.link} numberOfLines={1}>🔗 {l.replace(/^https?:\/\/(www\.)?/i, '')}</Text>
+            <IconText icon="link" style={s.link} numberOfLines={1}>{l.replace(/^https?:\/\/(www\.)?/i, '')}</IconText>
           </Pressable>
         ))}
-        {!!d.planned && <Text style={[s.text, { color: c.primary, fontWeight: '600' }]}>{t('diPlanned', { date: longDate(d.planned, lang) })}</Text>}
-        {idea.done && !!d.doneAt && <Text style={s.muted}>{t('diDoneOn', { date: shortDate(d.doneAt, lang) })}</Text>}
+        {!!d.planned && <IconText icon="calendar" style={[s.text, { color: c.primary, fontWeight: '600' }]}>{t('diPlanned', { date: longDate(d.planned, lang) })}</IconText>}
+        {idea.done && !!d.doneAt && <IconText icon="todo" color={c.green} style={s.muted}>{t('diDoneOn', { date: shortDate(d.doneAt, lang) })}</IconText>}
       </Card>
 
       {idea.done ? null : planning ? (
@@ -351,11 +352,11 @@ function IdeaDetail({ ctx, idea, cat, onEdit, onClose, update, remove }: {
             setPlanning(false);
           }} />
       ) : (
-        <Button title={t('diPlan')} onPress={() => setPlanning(true)} />
+        <Button icon="calendar" title={t('diPlan')} onPress={() => setPlanning(true)} />
       )}
 
       {!idea.done && (
-        <Button title={t('diMarkDone')} variant="secondary"
+        <Button icon="check" title={t('diMarkDone')} variant="secondary"
           onPress={() => update(idea, { done: true, data: { ...d, doneAt: todayIso() } })} />
       )}
 
@@ -366,7 +367,7 @@ function IdeaDetail({ ctx, idea, cat, onEdit, onClose, update, remove }: {
           <Stars value={rating} onRate={setRating} size={34} />
           <Text style={s.label}>{t('diMemory')}</Text>
           <Input value={memory} onChangeText={setMemory} placeholder={t('diMemoryPh')} multiline style={{ minHeight: 70, textAlignVertical: 'top' }} />
-          <Button title={t('diValidate')} style={{ marginTop: 4 }}
+          <Button icon="check" title={t('diValidate')} style={{ marginTop: 4 }}
             onPress={async () => { await update(idea, { data: { ...d, rating, memory: memory.trim() } }); onClose(); }} />
           <Pressable hitSlop={8} style={{ alignItems: 'center', paddingVertical: 4 }}
             onPress={() => update(idea, { done: false, data: { ...d, doneAt: undefined } })}>
@@ -405,7 +406,7 @@ function ManageCats({ cats, addCat, removeCat }: {
             <Text style={{ fontSize: 22 }}>{x.emoji}</Text>
             <Text style={[s.text, { flex: 1 }]}>{x.name}</Text>
             <Pressable hitSlop={10} onPress={() => confirmDelete(() => removeCat(x.id), t('diCatWhat', { name: x.name }))}>
-              <Text style={{ fontSize: 18, color: c.muted }}>🗑️</Text>
+              <Icon name="trash" size={22} color={c.muted} outline />
             </Pressable>
           </View>
         ))}
@@ -486,8 +487,8 @@ export default function DateIdeas({ ctx, onBack }: { ctx: Ctx; onBack: () => voi
     return true;
   });
   const filterCat = cats.find((x) => x.id === catFilter);
-  const catLabel = catFilter === NO_CAT ? t('diNoCat') : filterCat ? `${filterCat.emoji} ${filterCat.name}` : `🏷️ ${t('diAllCats')}`;
-  const budgetLabel = budgetFilter ? '€'.repeat(budgetFilter) : `💶 ${t('diAllBudgets')}`;
+  const catLabel = catFilter === NO_CAT ? t('diNoCat') : filterCat ? `${filterCat.emoji} ${filterCat.name}` : t('diAllCats');
+  const budgetLabel = budgetFilter ? '€'.repeat(budgetFilter) : t('diAllBudgets');
   const hasNoCat = items.some((i) => !catOf(i));
   const counts = { todo: items.filter((i) => !i.done).length, done: items.filter((i) => i.done).length, all: items.length };
 
@@ -558,9 +559,9 @@ export default function DateIdeas({ ctx, onBack }: { ctx: Ctx; onBack: () => voi
                     <Text style={[s.bold, { fontWeight: '600' }]} numberOfLines={2}>{i.title}</Text>
                     <Text style={s.muted} numberOfLines={1}>{bits.join(' · ')}</Text>
                     {i.done && !!i.data.rating && <Stars value={i.data.rating} size={14} />}
-                    {!i.done && !!i.data.planned && <Text style={[s.muted, { color: c.primary }]}>📅 {shortDate(i.data.planned, lang)}</Text>}
+                    {!i.done && !!i.data.planned && <IconText icon="calendar" style={[s.muted, { color: c.primary }]}>{shortDate(i.data.planned, lang)}</IconText>}
                   </View>
-                  <Text style={{ color: c.muted, fontSize: 20 }}>{i.done ? '✅' : '›'}</Text>
+                  {i.done ? <Icon name="todo" size={22} color={c.green} /> : <Icon name="chevron" size={22} color={c.muted} />}
                 </View>
               </Card>
             </Pressable>

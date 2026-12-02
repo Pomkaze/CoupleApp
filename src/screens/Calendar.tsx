@@ -4,6 +4,7 @@ import { addMinutes, daysUntil, longDate, minutesBetween, parseDate, parseTime, 
 import { confirmDelete, notify } from '../dialog';
 import { DatePicker, TimePicker } from '../pickers';
 import { useApp } from '../settings';
+import { Icon, IconName, IconText } from '../icons';
 import { Ctx, Item } from '../types';
 import { Button, Card, Chips, DeleteX, Empty, Header, Input, PasteButton } from '../ui';
 import { useItems } from '../useItems';
@@ -19,8 +20,8 @@ export function openPlace(place: string) {
   Linking.openURL(url);
 }
 
-/** Petit bouton rond (📅, 🕐) à côté d'un champ. */
-function IconButton({ icon, onPress }: { icon: string; onPress: () => void }) {
+/** Petit bouton carré (calendrier, horloge) à côté d'un champ. */
+function IconButton({ icon, onPress }: { icon: IconName; onPress: () => void }) {
   const { c } = useApp();
   return (
     <Pressable onPress={onPress} hitSlop={6}
@@ -28,7 +29,7 @@ function IconButton({ icon, onPress }: { icon: string; onPress: () => void }) {
         width: 48, height: 48, borderRadius: 12, alignItems: 'center', justifyContent: 'center',
         backgroundColor: c.primaryLight, opacity: pressed ? 0.7 : 1,
       })}>
-      <Text style={{ fontSize: 22 }}>{icon}</Text>
+      <Icon name={icon} size={24} />
     </Pressable>
   );
 }
@@ -96,12 +97,12 @@ export function EventForm({ initial, draft, onSave, onCancel }: {
       <Text style={s.label}>{t('dateStart')}</Text>
       <View style={s.row}>
         <Input style={{ flex: 1, minWidth: 0 }} value={date} onChangeText={setDate} placeholder={t('eventDatePh')} keyboardType="numbers-and-punctuation" />
-        <IconButton icon="📅" onPress={() => setPicker('date')} />
+        <IconButton icon="calendar" onPress={() => setPicker('date')} />
       </View>
       <Text style={s.label}>{t('dateEnd')}</Text>
       <View style={s.row}>
         <Input style={{ flex: 1, minWidth: 0 }} value={endDate} onChangeText={setEndDate} placeholder="—" keyboardType="numbers-and-punctuation" />
-        <IconButton icon="📅" onPress={() => setPicker('endDate')} />
+        <IconButton icon="calendar" onPress={() => setPicker('endDate')} />
       </View>
 
       <View style={[s.row, { justifyContent: 'space-between' }]}>
@@ -114,12 +115,12 @@ export function EventForm({ initial, draft, onSave, onCancel }: {
           <Text style={s.label}>{t('startTime')}</Text>
           <View style={s.row}>
             <Input style={{ flex: 1, minWidth: 0 }} value={start} onChangeText={setStart} placeholder={t('timeHintPh')} keyboardType="numbers-and-punctuation" />
-            <IconButton icon="🕐" onPress={() => setPicker('start')} />
+            <IconButton icon="time" onPress={() => setPicker('start')} />
           </View>
           <Text style={s.label}>{t('endTime')}</Text>
           <View style={s.row}>
             <Input style={{ flex: 1, minWidth: 0 }} value={end} onChangeText={setEnd} placeholder="—" keyboardType="numbers-and-punctuation" />
-            <IconButton icon="🕐" onPress={() => setPicker('end')} />
+            <IconButton icon="time" onPress={() => setPicker('end')} />
           </View>
           <Text style={s.label}>{t('duration')}</Text>
           <Chips options={DURATIONS.map((m) => ({ value: String(m), label: durationLabel(m) }))}
@@ -168,7 +169,7 @@ export default function Calendar({ ctx, onBack }: { ctx: Ctx; onBack?: () => voi
   // 🎂 les anniversaires (fiches Contacts) des 60 prochains jours s'affichent aussi ici
   const birthdays: Item[] = upcomingBirthdays(ctx, contacts.items).map((b) => ({
     id: `bday-${b.id}`, kind: 'event', done: false, created_by: null, created_at: '',
-    title: `🎂 ${t('birthdayOf', { name: b.name })}${b.age ? ` (${t('turnsAge', { n: b.age })})` : ''}`,
+    title: `${t('birthdayOf', { name: b.name })}${b.age ? ` (${t('turnsAge', { n: b.age })})` : ''}`,
     data: { date: b.date, time: '', birthday: true },
   }));
   // Un événement sur plusieurs jours forme un seul bloc, placé à son premier jour
@@ -207,7 +208,7 @@ export default function Calendar({ ctx, onBack }: { ctx: Ctx; onBack?: () => voi
           )}
           {e.data.birthday ? (
             <Card style={{ paddingVertical: 10 }}>
-              <Text style={s.text}>{e.title}</Text>
+              <IconText icon="birthday" style={s.text}>{e.title}</IconText>
             </Card>
           ) : showForm ? (
             <EventForm initial={original} onCancel={() => setEditing(null)}
@@ -223,15 +224,15 @@ export default function Calendar({ ctx, onBack }: { ctx: Ctx; onBack?: () => voi
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text style={s.text}>{e.title}</Text>
                     {multi && (
-                      <Text style={[s.muted, { color: c.primary, fontWeight: '600' }]}>
-                        🗓️ {shortDate(e.data._start ?? e.data.date, lang)}{e.data.time ? ` ${e.data.time}` : ''} → {shortDate(e.data.endDate, lang)}{e.data.end ? ` ${e.data.end}` : ''}
+                      <IconText icon="calendarRange" style={[s.muted, { color: c.primary, fontWeight: '600' }]}>
+                        {shortDate(e.data._start ?? e.data.date, lang)}{e.data.time ? ` ${e.data.time}` : ''} → {shortDate(e.data.endDate, lang)}{e.data.end ? ` ${e.data.end}` : ''}
                         {` · ${e.data._total} ${t('daysWord')}`}
                         {e.data._ongoing ? ` · ${t('ongoing')} (${t('dayOf', { n: e.data._n, total: e.data._total })})` : ''}
-                      </Text>
+                      </IconText>
                     )}
                     {!!e.data.location && (
                       <Pressable onPress={() => openPlace(e.data.location)} hitSlop={6}>
-                        <Text style={s.link} numberOfLines={1}>📍 {e.data.location}</Text>
+                        <IconText icon="location" style={s.link} numberOfLines={1}>{e.data.location}</IconText>
                       </Pressable>
                     )}
                   </View>

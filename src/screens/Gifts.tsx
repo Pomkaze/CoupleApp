@@ -3,6 +3,7 @@ import { Linking, Pressable, ScrollView, Switch, Text, View } from 'react-native
 import { confirmDelete, notify } from '../dialog';
 import { money } from '../i18n';
 import { useApp } from '../settings';
+import { Icon, IconText } from '../icons';
 import { Ctx, Item } from '../types';
 import { Button, Card, Chips, DeleteX, Empty, Header, Input, PasteButton } from '../ui';
 import { memberName, useItems } from '../useItems';
@@ -115,7 +116,7 @@ export default function Gifts({ ctx, onBack }: { ctx: Ctx; onBack: () => void })
               <Card style={{ paddingVertical: 10 }}>
                 <View style={s.row}>
                   <Pressable onPress={() => update(g, { done: !g.done })} hitSlop={10}>
-                    <Text style={{ fontSize: 22 }}>{g.done ? '✅' : '🎁'}</Text>
+                    {g.done ? <Icon name="todo" size={26} color={c.green} /> : <Icon name="gifts" size={26} />}
                   </Pressable>
                   <View style={{ flex: 1, gap: 2 }}>
                     <View style={[s.row, { justifyContent: 'space-between' }]}>
@@ -128,7 +129,7 @@ export default function Gifts({ ctx, onBack }: { ctx: Ctx; onBack: () => void })
                     {!!g.data.note && <Text style={s.muted}>{g.data.note}</Text>}
                     {!!g.data.link && (
                       <Pressable onPress={() => Linking.openURL(g.data.link)} hitSlop={6}>
-                        <Text style={s.link} numberOfLines={1}>🔗 {t('openLink')}</Text>
+                        <IconText icon="link" style={s.link} numberOfLines={1}>{t('openLink')}</IconText>
                       </Pressable>
                     )}
                   </View>

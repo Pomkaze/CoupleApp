@@ -6,6 +6,7 @@ import { useApp } from '../settings';
 import { Ctx, Item } from '../types';
 import { Button, Card, DeleteX, Empty, Header, Input } from '../ui';
 import { useItems } from '../useItems';
+import { Icon, IconText } from '../icons';
 import { openPlace } from './Calendar';
 
 /** Les anniversaires des 60 prochains jours (membres et proches), du plus proche au plus lointain. */
@@ -101,22 +102,22 @@ function ContactCard({ name, item, onEdit, onDelete }: { name: string; item?: It
           </View>
           {onDelete && <DeleteX onPress={onDelete} />}
         </View>
-        {empty && <Text style={{ color: c.primary, fontWeight: '600' }}>✏️ {t('completeProfile')}</Text>}
+        {empty && <IconText icon="edit" style={{ color: c.primary, fontWeight: '600' }}>{t('completeProfile')}</IconText>}
         {!!d.bday && (
-          <Text style={s.text}>
-            🎂 {shortDate(nextBirthday(d.bday), lang).replace(/ \d{4}$|, \d{4}$/, '')}{d.byear ? ` ${d.byear}` : ''}
-          </Text>
+          <IconText icon="birthday" style={s.text}>
+            {shortDate(nextBirthday(d.bday), lang).replace(/ \d{4}$|, \d{4}$/, '')}{d.byear ? ` ${d.byear}` : ''}
+          </IconText>
         )}
         {!!d.address && (
-          <Pressable onPress={() => openPlace(d.address)} hitSlop={4}><Text style={s.link}>📍 {d.address}</Text></Pressable>
+          <Pressable onPress={() => openPlace(d.address)} hitSlop={4}><IconText icon="location" style={s.link}>{d.address}</IconText></Pressable>
         )}
         {!!d.phone && (
-          <Pressable onPress={() => Linking.openURL(`tel:${d.phone.replace(/[^\d+]/g, '')}`)} hitSlop={4}><Text style={s.link}>📞 {d.phone}</Text></Pressable>
+          <Pressable onPress={() => Linking.openURL(`tel:${d.phone.replace(/[^\d+]/g, '')}`)} hitSlop={4}><IconText icon="phone" style={s.link}>{d.phone}</IconText></Pressable>
         )}
         {!!d.email && (
-          <Pressable onPress={() => Linking.openURL(`mailto:${d.email}`)} hitSlop={4}><Text style={s.link}>✉️ {d.email}</Text></Pressable>
+          <Pressable onPress={() => Linking.openURL(`mailto:${d.email}`)} hitSlop={4}><IconText icon="mail" style={s.link}>{d.email}</IconText></Pressable>
         )}
-        {!!d.notes && <Text style={s.muted}>📝 {d.notes}</Text>}
+        {!!d.notes && <IconText icon="note" color={c.muted} style={s.muted}>{d.notes}</IconText>}
       </Card>
     </Pressable>
   );
@@ -136,7 +137,7 @@ export default function Contacts({ ctx, onBack }: { ctx: Ctx; onBack: () => void
       <Header title={t('contacts')} onBack={onBack} />
       <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
         <Card style={{ gap: 6 }}>
-          <Text style={s.bold}>{t('upcomingBirthdays')}</Text>
+          <View style={[s.row, { gap: 8 }]}><Icon name="birthday" size={20} /><Text style={s.bold}>{t('upcomingBirthdays')}</Text></View>
           {birthdays.length === 0 && <Text style={s.muted}>{t('noUpcomingBirthdays')}</Text>}
           {birthdays.map((b) => (
             <View key={b.id} style={[s.row, { justifyContent: 'space-between' }]}>

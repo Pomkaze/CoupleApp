@@ -3,6 +3,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { parseDate, shortDate, toInputDate, todayIso } from '../dates';
 import { confirmDelete, notify } from '../dialog';
 import { useApp } from '../settings';
+import { IconText } from '../icons';
 import { Ctx, Item } from '../types';
 import { Button, Card, Chips, DeleteX, Empty, Header, Input, Tag } from '../ui';
 import { useItems } from '../useItems';
@@ -113,10 +114,11 @@ export default function Todo({ ctx, onBack }: { ctx: Ctx; onBack: () => void }) 
                     {(item.data.due || item.data.tags?.length > 0) && (
                       <View style={[s.row, { flexWrap: 'wrap', gap: 6 }]}>
                         {item.data.due && (
-                          <Text style={[s.muted, !item.done && item.data.due < today && { color: c.red, fontWeight: '600' }]}>
-                            📅 {item.data.due === today ? t('today') : t('dueOn', { date: shortDate(item.data.due, lang) })}
+                          <IconText icon="calendar" color={!item.done && item.data.due < today ? c.red : c.muted}
+                            style={[s.muted, !item.done && item.data.due < today && { color: c.red, fontWeight: '600' }]}>
+                            {item.data.due === today ? t('today') : t('dueOn', { date: shortDate(item.data.due, lang) })}
                             {!item.done && item.data.due < today ? ` · ${t('overdue')}` : ''}
-                          </Text>
+                          </IconText>
                         )}
                         {(item.data.tags ?? []).map((tag: string) => <Tag key={tag} label={`#${tag}`} />)}
                       </View>
@@ -130,7 +132,7 @@ export default function Todo({ ctx, onBack }: { ctx: Ctx; onBack: () => void }) 
         )}
         {sorted.length > 0 && <Text style={[s.muted, { textAlign: 'center' }]}>{t('tapToEdit')}</Text>}
         {doneItems.length > 1 && (
-          <Button title={t('clearChecked', { n: doneItems.length })} variant="secondary"
+          <Button icon="check" title={t('clearChecked', { n: doneItems.length })} variant="secondary"
             onPress={() => confirmDelete(() => doneItems.forEach((i) => remove(i.id)), t('checkedItems'))} />
         )}
       </ScrollView>

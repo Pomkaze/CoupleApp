@@ -1,5 +1,6 @@
 import React from 'react';
 import { Platform, ScrollView, Switch, Text, View } from 'react-native';
+import { Icon } from '../icons';
 import { notify } from '../dialog';
 import { askPermission, cancelReminders, notificationsAvailable } from '../notifications';
 import { Lang } from '../i18n';
@@ -36,7 +37,7 @@ export default function Settings({ onBack }: { onBack?: () => void }) {
           <Text style={s.muted}>{t('themeAutoHelp')}</Text>
         </Card>
         <Card style={{ gap: 10 }}>
-          <Text style={s.bold}>{t('notifications')} 🔔</Text>
+          <View style={[s.row, { gap: 8 }]}><Icon name="bell" size={20} /><Text style={s.bold}>{t('notifications')}</Text></View>
           {Platform.OS === 'web' ? <Text style={s.muted}>{t('notifWeb')}</Text> : (
             <>
               <View style={[s.row, { justifyContent: 'space-between' }]}>
