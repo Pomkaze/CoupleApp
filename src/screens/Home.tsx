@@ -5,12 +5,13 @@ import { money, TKey } from '../i18n';
 import { useApp } from '../settings';
 import { Ctx, Item, ScreenName } from '../types';
 import { Card } from '../ui';
+import { Icon, IconBadge, IconName, IconText } from '../icons';
 import { memberName, useItems } from '../useItems';
 import { upcomingBirthdays } from './Contacts';
 import { computeBalances, settle } from './Expenses';
 
 /** Grille de grosses tuiles (utilisée par les onglets "Listes" et "Plus"). */
-export function Tiles({ tiles, go }: { tiles: { screen: ScreenName; emoji: string; label: TKey }[]; go: (s: ScreenName) => void }) {
+export function Tiles({ tiles, go }: { tiles: { screen: ScreenName; icon: IconName; label: TKey }[]; go: (s: ScreenName) => void }) {
   const { c, s, t } = useApp();
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
@@ -20,7 +21,7 @@ export function Tiles({ tiles, go }: { tiles: { screen: ScreenName; emoji: strin
             width: '47%', aspectRatio: 1.3, backgroundColor: c.card, borderRadius: 16, borderWidth: 1,
             borderColor: c.border, alignItems: 'center', justifyContent: 'center', gap: 6, opacity: pressed ? 0.7 : 1,
           })}>
-          <Text style={{ fontSize: 34 }}>{tile.emoji}</Text>
+          <IconBadge name={tile.icon} size={30} />
           <Text style={[s.text, { fontWeight: '600' }]}>{t(tile.label)}</Text>
         </Pressable>
       ))}
@@ -29,14 +30,17 @@ export function Tiles({ tiles, go }: { tiles: { screen: ScreenName; emoji: strin
 }
 
 /** Une carte du tableau de bord, qu'on touche pour ouvrir la section. */
-function Widget({ title, emoji, onPress, children }: { title: string; emoji: string; onPress: () => void; children: React.ReactNode }) {
+function Widget({ title, icon, onPress, children }: { title: string; icon: IconName; onPress: () => void; children: React.ReactNode }) {
   const { c, s } = useApp();
   return (
     <Pressable onPress={onPress} style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}>
       <Card style={{ gap: 6 }}>
         <View style={[s.row, { justifyContent: 'space-between' }]}>
-          <Text style={[s.label, { marginTop: 0 }]}>{emoji}  {title.toUpperCase()}</Text>
-          <Text style={{ color: c.primary, fontSize: 18 }}>›</Text>
+          <View style={[s.row, { gap: 8 }]}>
+            <IconBadge name={icon} size={15} />
+            <Text style={[s.label, { marginTop: 0 }]}>{title.toUpperCase()}</Text>
+          </View>
+          <Icon name="chevron" size={22} />
         </View>
         {children}
       </Card>
@@ -80,23 +84,23 @@ export default function Home({ ctx, go }: { ctx: Ctx; go: (s: ScreenName) => voi
       <Text style={s.muted}>{ctx.group.name} · {ctx.members.map((m) => m.display_name).join(' · ')}</Text>
       {ctx.members.length < 2 && <Text style={s.muted}>{t('aloneHint')}</Text>}
 
-      <Widget title={t('nextEvent')} emoji="📅" onPress={() => go('calendar')}>
+      <Widget title={t('nextEvent')} icon="calendar" onPress={() => go('calendar')}>
         {next ? (
           <>
             <Text style={s.bold}>{next.title}</Text>
             <Text style={{ color: c.primary, fontWeight: '600' }}>{dateLabel(next)}</Text>
-            {!!next.data.location && <Text style={s.muted}>📍 {next.data.location}</Text>}
+            {!!next.data.location && <IconText icon="location" color={c.muted} style={s.muted}>{next.data.location}</IconText>}
           </>
         ) : <Text style={s.muted}>{t('nothingSoon')}</Text>}
       </Widget>
 
-      <Widget title={t('balance')} emoji="💶" onPress={() => go('expenses')}>
+      <Widget title={t('balance')} icon="expenses" onPress={() => go('expenses')}>
         {transfers.length === 0 ? <Text style={s.text}>{t('allSettled')}</Text> : transfers.slice(0, 3).map((tr, i) => (
           <Text key={i} style={s.text}>{t('owes', { from: name(tr.from), to: name(tr.to), amount: money(tr.amount, lang) })}</Text>
         ))}
       </Widget>
 
-      <Widget title={t('todayTasks')} emoji="✅" onPress={() => go('todo')}>
+      <Widget title={t('todayTasks')} icon="todo" onPress={() => go('todo')}>
         {taskList.length === 0 ? <Text style={s.text}>{t('noTasksToday')}</Text> : (
           <>
             {taskList.slice(0, 3).map((x) => (
@@ -108,7 +112,7 @@ export default function Home({ ctx, go }: { ctx: Ctx; go: (s: ScreenName) => voi
       </Widget>
 
       {bday && (
-        <Widget title={t('nextBirthday')} emoji="🎂" onPress={() => go('contacts')}>
+        <Widget title={t('nextBirthday')} icon="birthday" onPress={() => go('contacts')}>
           <Text style={s.bold}>{bday.name}{bday.age ? ` · ${t('turnsAge', { n: bday.age })}` : ''}</Text>
           <Text style={{ color: c.primary, fontWeight: '600' }}>
             {bday.inDays === 0 ? t('todayBang') : `${shortDate(bday.date, lang)} · ${t('inDays', { n: bday.inDays })}`}
@@ -117,7 +121,7 @@ export default function Home({ ctx, go }: { ctx: Ctx; go: (s: ScreenName) => voi
       )}
 
       {toBuy > 0 && (
-        <Widget title={t('shopping')} emoji="🛒" onPress={() => go('shopping')}>
+        <Widget title={t('shopping')} icon="shopping" onPress={() => go('shopping')}>
           <Text style={s.text}>{t('toBuy', { n: toBuy })}</Text>
         </Widget>
       )}

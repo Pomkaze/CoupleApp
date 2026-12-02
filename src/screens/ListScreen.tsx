@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
 import { confirmDelete } from '../dialog';
 import { useApp } from '../settings';
+import { Icon } from '../icons';
 import { Ctx, ItemKind } from '../types';
 import { Button, Card, DeleteX, Empty, Header, Input } from '../ui';
 import { useItems } from '../useItems';
@@ -15,7 +16,7 @@ export function Check({ on, onPress }: { on: boolean; onPress: () => void }) {
         width: 26, height: 26, borderRadius: 8, borderWidth: 2, borderColor: c.primary,
         backgroundColor: on ? c.primary : c.card, alignItems: 'center', justifyContent: 'center',
       }}>
-      {on && <Text style={{ color: '#fff', fontWeight: '700' }}>✓</Text>}
+      {on && <Icon name="check" size={18} color={c.card} />}
     </Pressable>
   );
 }
@@ -84,7 +85,7 @@ export default function ListScreen({ ctx, kind, title, placeholder, emptyText, o
           <View style={{ gap: 12 }}>
             {items.length > 0 && <Text style={[s.muted, { textAlign: 'center' }]}>{t('itemHint')}</Text>}
             {doneItems.length > 1 && (
-              <Button title={t('clearChecked', { n: doneItems.length })} variant="secondary"
+              <Button icon="check" title={t('clearChecked', { n: doneItems.length })} variant="secondary"
                 onPress={() => confirmDelete(() => doneItems.forEach((i) => remove(i.id)), t('checkedItems'))} />
             )}
           </View>

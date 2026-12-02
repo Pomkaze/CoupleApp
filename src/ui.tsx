@@ -2,9 +2,11 @@ import React from 'react';
 import { Platform, Pressable, Text, TextInput, TextInputProps, View, ViewStyle } from 'react-native';
 import { notify } from './dialog';
 import { useApp } from './settings';
+import { Icon, IconName } from './icons';
 
-export function Button({ title, onPress, variant = 'primary', disabled, style }: {
+export function Button({ title, onPress, variant = 'primary', disabled, style, icon }: {
   title: string;
+  icon?: IconName;
   onPress: () => void;
   variant?: 'primary' | 'secondary' | 'danger';
   disabled?: boolean;
@@ -19,7 +21,10 @@ export function Button({ title, onPress, variant = 'primary', disabled, style }:
       disabled={disabled}
       style={({ pressed }) => [s.button, { backgroundColor: bg, opacity: disabled ? 0.5 : pressed ? 0.8 : 1 }, style]}
     >
-      <Text style={[s.buttonText, { color: fg }]}>{title}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        {icon && <Icon name={icon} size={20} color={fg} />}
+        {!!title && <Text style={[s.buttonText, { color: fg }]}>{title}</Text>}
+      </View>
     </Pressable>
   );
 }
@@ -60,12 +65,12 @@ export function Tag({ label }: { label: string }) {
   return <View style={s.tag}><Text style={s.tagText}>{label}</Text></View>;
 }
 
-/** Bouton "✕" discret pour supprimer. */
+/** Bouton croix discret pour supprimer. */
 export function DeleteX({ onPress }: { onPress: () => void }) {
   const { c } = useApp();
   return (
     <Pressable onPress={onPress} hitSlop={10}>
-      <Text style={{ fontSize: 18, color: c.muted }}>✕</Text>
+      <Icon name="close" size={20} color={c.muted} />
     </Pressable>
   );
 }
@@ -92,7 +97,7 @@ export function Chips<T extends string>({ options, selected, onToggle }: {
   );
 }
 
-/** Bouton "📋 Coller" à côté d'une case : colle ce qui a été copié (ex : un lien Google Maps). */
+/** Bouton "Coller" à côté d'une case : colle ce qui a été copié (ex : un lien Google Maps). */
 export function PasteButton({ onPaste }: { onPaste: (text: string) => void }) {
   const { c, t } = useApp();
   const paste = async () => {
@@ -112,7 +117,10 @@ export function PasteButton({ onPaste }: { onPaste: (text: string) => void }) {
         height: 48, paddingHorizontal: 12, borderRadius: 12, justifyContent: 'center',
         backgroundColor: c.primaryLight, opacity: pressed ? 0.7 : 1,
       })}>
-      <Text style={{ color: c.primary, fontWeight: '600', fontSize: 15 }}>📋 {t('paste')}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        <Icon name="paste" size={18} />
+        <Text style={{ color: c.primary, fontWeight: '600', fontSize: 15 }}>{t('paste')}</Text>
+      </View>
     </Pressable>
   );
 }

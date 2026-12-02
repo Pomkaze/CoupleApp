@@ -2,6 +2,7 @@
  * La fenêtre de message / confirmation de l'app, aux couleurs du thème (jour / nuit).
  * Toute l'app passe par src/dialog.ts (notify, ask, confirmDelete) qui l'affiche ici.
  */
+import { IconBadge } from './icons';
 import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
 import { DialogRequest, registerDialogHost } from './dialog';
@@ -30,9 +31,7 @@ export default function DialogHost() {
             style={{ backgroundColor: c.card, borderRadius: 20, padding: 22, width: '100%', maxWidth: 360, gap: 10, alignItems: 'center',
               borderWidth: 1, borderColor: c.border }}>
             {!!d.icon && (
-              <View style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: c.primaryLight, alignItems: 'center', justifyContent: 'center', marginBottom: 2 }}>
-                <Text style={{ fontSize: 28 }}>{d.icon}</Text>
-              </View>
+              <View style={{ marginBottom: 2 }}><IconBadge name={d.icon} size={32} round /></View>
             )}
             <Text style={[s.bold, { fontSize: 19, textAlign: 'center' }]}>{d.title}</Text>
             {!!d.message && <Text style={[s.muted, { fontSize: 15, textAlign: 'center', lineHeight: 21 }]}>{d.message}</Text>}

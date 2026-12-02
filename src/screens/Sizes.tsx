@@ -52,7 +52,7 @@ export default function Sizes({ ctx, onBack }: { ctx: Ctx; onBack: () => void })
                     <Text style={[s.text, { flex: 1 }]}>{label(x.title)}</Text>
                     <Input style={{ width: 90 }} value={editValue} onChangeText={setEditValue} autoFocus
                       onSubmitEditing={() => { if (editValue.trim()) update(x, { data: { ...x.data, value: editValue.trim() } }); setEditing(null); }} />
-                    <Button title="✓" onPress={() => { if (editValue.trim()) update(x, { data: { ...x.data, value: editValue.trim() } }); setEditing(null); }} />
+                    <Button icon="check" title="" onPress={() => { if (editValue.trim()) update(x, { data: { ...x.data, value: editValue.trim() } }); setEditing(null); }} />
                   </View>
                 ) : (
                   <Pressable key={x.id} onPress={() => { setEditing(x.id); setEditValue(x.data.value); }}
